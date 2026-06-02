@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway LMOD - 科研队列管理</title>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <link rel="stylesheet" href="cohort_v2.css">
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div id="app">
+        <!-- ===== 顶部导航 ===== -->
+        <header class="app-header">
+            <div class="flex items-center gap-10">
+                <div class="app-logo text-xl font-bold">
+                    <span>Labway</span> LMOD
+                </div>
+                <nav class="el-menu--horizontal border-0" style="background: transparent;">
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">科研看板</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">数据集管理</span>
+                    <span class="el-menu-item is-active"
+                        style="color: white; cursor: pointer; border-bottom: 2px solid var(--life-red);">科研队列</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">系统配置</span>
+                </nav>
+            </div>
+            <div class="flex items-center gap-3">
+                <i class="ph ph-circle-question text-lg opacity-70"></i>
+                <div class="w-px h-6 bg-gray-500"></div>
+                <span class="text-sm">临床科研中心</span>
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold"
+                    style="background: var(--life-red); color: white;">AD</div>
+            </div>
+        </header>
+
+        <!-- ==================== 队列列表页 ==================== -->
+        <div class="max-w-7xl mx-auto px-6 py-6" v-if="currentView === 'list'">
+            <!-- 页面标题与操作栏 -->
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">科研队列</h1>
+                    <p class="text-sm text-gray-500 mt-1">管理临床研究队列，支持入组、随访与统计分析</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <el-button size="small" plain class="rounded-8px" @click="showCreateDialog('wizard')">
+                        <i class="ph ph-compass mr-1"></i> 完整向导创建
+                    </el-button>
+                    <el-button type="primary" icon="el-icon-plus" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);"
+                        @click="showCreateDialog('quick')">
+                        新建队列
+                    </el-button>
+                </div>
+            </div>
+
+            <!-- 筛选栏 -->
+            <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+                <div class="flex items-center gap-4 flex-wrap">
+                    <el-select v-model="filterStatus" placeholder="队列状态" clearable style="width: 140px;">
+                        <el-option label="开放入组中" value="open"></el-option>
+                        <el-option label="已锁定" value="locked"></el-option>
+                        <el-option label="随访中" value="followup"></el-option>
+                        <el-option label="已关闭" value="closed"></el-option>
+                    </el-select>
+                    <el-select v-model="filterType" placeholder="研究类型" clearable style="width: 140px;">
+                        <el-option label="观察性研究" value="observational"></el-option>
+                        <el-option label="实验性研究" value="experimental"></el-option>
+                        <el-option label="登记研究" value="registry"></el-option>
+                    </el-select>
+                    <el-input v-model="searchKeyword" placeholder="搜索队列名称" style="width: 240px;" clearable></el-input>
+                    <el-button type="default" icon="el-icon-search" class="rounded-8px">搜索</el-button>
+                    <el-button type="default" plain icon="el-icon-refresh" class="rounded-8px">重置</el-button>
+                </div>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="stat-card-gradient red">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">全部队列</div>
+                </div>
+                <div class="stat-card-gradient light-red">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">开放入组中</div>
+                </div>
+                <div class="stat-card-gradient steel">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">已锁定</div>
+                </div>
+                <div class="stat-card-gradient dark">
+                    <div class="stat-value">3,247</div>
+                    <div class="stat-label">总入组人数</div>
+                </div>
+            </div>
+
+            <!-- 队列卡片列表 -->
+            <div class="grid grid-cols-3 gap-4">
+                <div v-for="cohort in cohorts" :key="cohort.id"
+                    class="cohort-card bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="font-semibold text-gray-800 text-base">{{ cohort.name }}</div>
+                                <div class="text-xs text-gray-400 mt-0.5">{{ cohort.createTime }} · {{ cohort.owner }}
+                                </div>
+                            </div>
+                            <span class="status-tag" :class="'status-' + cohort.status">
+                                {{ cohort.statusText }}
+                            </span>
+                        </div>
+                        <div class="text-xs text-gray-500 mb-4 line-clamp-2" style="height: 32px;">
+                            {{ cohort.description }}
+                        </div>
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
+                                <span>入组进度</span>
+                                <span>{{ cohort.currentCount }} / {{ cohort.targetCount }}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="fill"
+                                    :style="{ width: (cohort.currentCount / cohort.targetCount * 100) + '%' }"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <span><i class="ph ph-users mr-1"></i> {{ cohort.currentCount }} 人</span>
+                            <span class="text-gray-300">|</span>
+                            <span><i class="ph ph-calendar mr-1"></i> 随访至 {{ cohort.followupEnd }}</span>
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-100 px-5 py-3 bg-gray-50 flex items-center justify-between">
+                        <el-button size="mini" type="text" class="rounded-8px"
+                            @click="openCohort(cohort)">进入队列</el-button>
+                        <el-dropdown size="mini">
+                            <span class="el-dropdown-link">
+                                <i class="el-icon-more"></i>
+                            </span>
+                            <el-dropdown-menu slot="dropdown">
+                                <el-dropdown-item>编辑设置</el-dropdown-item>
+                                <el-dropdown-item>成员管理</el-dropdown-item>
+                                <el-dropdown-item divided @click.native="lockCohort(cohort)"
+                                    v-if="cohort.status === 'open'">锁定数据</el-dropdown-item>
+                                <el-dropdown-item divided class="text-red-500">归档队列</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </el-dropdown>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="flex items-center justify-between mt-6">
+                <span class="text-sm text-gray-500">共 <strong>12</strong> 个队列</span>
+                <el-pagination background layout="prev, pager, next" :total="12" :page-size="12"></el-pagination>
+            </div>
+        </div>
+
+        <!-- ==================== 队列详情页 ==================== -->
+        <div v-if="currentView === 'detail' && activeCohort">
+            <div class="cohort-detail-header-gradient">
+                <div class="max-w-7xl mx-auto px-6">
+                    <div class="flex items-center gap-2 text-sm py-3"
+                        style="padding-top: 12px; color: rgba(255,255,255,0.6);">
+                        <span style="cursor: pointer; color: rgba(255,255,255,0.9);" @click="backToList">科研队列</span>
+                        <i class="ph ph-caret-right text-xs"></i>
+                        <span style="color: rgba(255,255,255,0.8);">{{ activeCohort.name }}</span>
+                    </div>
+                    <div class="cohort-detail-title">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <h1 class="text-xl font-bold" style="color: white;">{{ activeCohort.name }}</h1>
+                                <span class="status-tag" :class="'status-' + activeCohort.status">
+                                    {{ activeCohort.statusText }}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <el-button size="small" icon="el-icon-edit" plain class="rounded-8px"
+                                    style="color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);">
+                                    编辑设置
+                                </el-button>
+                                <el-button size="small" type="primary" plain class="rounded-8px"
+                                    style="color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);"
+                                    @click="goToPopulation">
+                                    <i class="ph ph-users mr-1"></i> 人群管理
+                                </el-button>
+                                <el-button size="small" plain class="rounded-8px"
+                                    style="color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);"
+                                    @click="detailTab = 'members'">
+                                    <i class="ph ph-key mr-1"></i> 成员管理
+                                </el-button>
+                                <el-button size="small" type="danger" plain class="rounded-8px"
+                                    style="color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);"
+                                    v-if="activeCohort.status === 'open'" @click="lockCohort(activeCohort)">
+                                    <i class="ph ph-lock mr-1"></i> 锁定数据
+                                </el-button>
+                            </div>
+                        </div>
+                        <div class="cohort-meta-row mt-3">
+                            <div class="cohort-meta-item">
+                                <i class="ph ph-user"></i>
+                                <span>{{ activeCohort.owner }}</span>
+                            </div>
+                            <div class="cohort-meta-item">
+                                <i class="ph ph-flask"></i>
+                                <span>{{ activeCohort.studyType }}</span>
+                            </div>
+                            <div class="cohort-meta-item">
+                                <i class="ph ph-calendar-plus"></i>
+                                <span>创建于 {{ activeCohort.createTime }}</span>
+                            </div>
+                            <div class="cohort-meta-item">
+                                <i class="ph ph-clock"></i>
+                                <span>上次活动 {{ activeCohort.lastActivity }}</span>
+                            </div>
+                            <div class="cohort-meta-item">
+                                <i class="ph ph-file-text"></i>
+                                <span>{{ activeCohort.irbNo }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 标签页导航 -->
+            <div class="detail-tabs">
+                <div class="max-w-7xl mx-auto px-6">
+                    <el-tabs v-model="detailTab">
+                        <el-tab-pane label="概览" name="overview"></el-tab-pane>
+                        <el-tab-pane label="人群管理" name="population"></el-tab-pane>
+                        <el-tab-pane label="纳排条件" name="criteria"></el-tab-pane>
+                        <el-tab-pane label="成员管理" name="members"></el-tab-pane>
+                        <el-tab-pane label="活动日志" name="log"></el-tab-pane>
+                    </el-tabs>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 py-6">
+
+                <!-- ===== 概览 Tab ===== -->
+                <div v-if="detailTab === 'overview'">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+                        <h3 class="text-base font-semibold text-gray-800 mb-4">
+                            <i class="ph ph-chart-bar mr-1" style="color: var(--life-red);"></i> 入组进度
+                        </h3>
+                        <div class="grid grid-cols-4 gap-4 mb-4">
+                            <div class="overview-stat-card-gradient red-soft">
+                                <div class="stat-value">{{ activeCohort.currentCount }}</div>
+                                <div class="stat-label">当前入组</div>
+                            </div>
+                            <div class="overview-stat-card-gradient steel-soft">
+                                <div class="stat-value">{{ activeCohort.targetCount }}</div>
+                                <div class="stat-label">目标样本量</div>
+                            </div>
+                            <div class="overview-stat-card-gradient warm-soft">
+                                <div class="stat-value">{{ activeCohort.targetCount - activeCohort.currentCount }}</div>
+                                <div class="stat-label">剩余名额</div>
+                            </div>
+                            <div class="overview-stat-card-gradient dark-soft">
+                                <div class="stat-value">
+                                    {{ Math.round(activeCohort.currentCount / activeCohort.targetCount * 100) }}%
+                                </div>
+                                <div class="stat-label">完成率</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar" style="height: 10px;">
+                            <div class="fill"
+                                :style="{ width: (activeCohort.currentCount / activeCohort.targetCount * 100) + '%' }">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-white rounded-lg border border-gray-200 p-6">
+                            <h3 class="text-base font-semibold text-gray-800 mb-3">
+                                <i class="ph ph-info mr-1" style="color: var(--life-red);"></i> 研究描述
+                            </h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">{{ activeCohort.description }}</p>
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <div class="flex items-center justify-between text-sm mb-2">
+                                    <span class="text-gray-500">研究类型</span>
+                                    <span class="text-gray-800">{{ activeCohort.studyType }}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm mb-2">
+                                    <span class="text-gray-500">伦理批件号</span>
+                                    <span class="text-gray-800">{{ activeCohort.irbNo }}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-gray-500">随访截止</span>
+                                    <span class="text-gray-800">{{ activeCohort.followupEnd }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg border border-gray-200 p-6">
+                            <h3 class="text-base font-semibold text-gray-800 mb-3">
+                                <i class="ph ph-clock-counter-clockwise mr-1" style="color: var(--life-red);"></i> 近期活动
+                            </h3>
+                            <div v-for="(log, idx) in activityLog.slice(0, 5)" :key="idx"
+                                class="activity-timeline-item">
+                                <div class="activity-dot" :class="log.type">
+                                    <i class="ph" :class="getActivityIcon(log.type)"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="action-text">
+                                        <span class="font-medium">{{ log.user }}</span>
+                                        {{ log.action }}
+                                    </div>
+                                    <div class="action-time">{{ log.time }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 人群管理 Tab ===== -->
+                <div v-if="detailTab === 'population'">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-semibold text-gray-800">
+                                <i class="ph ph-users mr-1" style="color: var(--life-red);"></i> 人群管理概览
+                            </h3>
+                            <el-button size="small" type="primary" class="rounded-8px"
+                                style="background: var(--life-red); border-color: var(--life-red);"
+                                @click="goToPopulation">
+                                <i class="ph ph-arrow-right mr-1"></i> 进入人群管理
+                            </el-button>
+                        </div>
+
+                        <!-- 人群状态统计 -->
+                        <div class="grid grid-cols-6 gap-3 mb-6">
+                            <div class="overview-stat-card-gradient dark-soft">
+                                <div class="stat-value">{{ populationStats.all }}</div>
+                                <div class="stat-label">全部</div>
+                            </div>
+                            <div class="overview-stat-card-gradient warm-soft">
+                                <div class="stat-value">{{ populationStats.pending }}</div>
+                                <div class="stat-label">待审核</div>
+                            </div>
+                            <div class="overview-stat-card-gradient steel-soft">
+                                <div class="stat-value">{{ populationStats.enrolled }}</div>
+                                <div class="stat-label">已入组</div>
+                            </div>
+                            <div class="overview-stat-card-gradient red-soft">
+                                <div class="stat-value">{{ populationStats.followup }}</div>
+                                <div class="stat-label">活跃随访</div>
+                            </div>
+                            <div class="overview-stat-card-gradient warm-soft">
+                                <div class="stat-value">{{ populationStats.failed }}</div>
+                                <div class="stat-label">筛查失败</div>
+                            </div>
+                            <div class="overview-stat-card-gradient dark-soft">
+                                <div class="stat-value">{{ populationStats.other }}</div>
+                                <div class="stat-label">其他</div>
+                            </div>
+                        </div>
+
+                        <!-- 快捷操作 -->
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="p-4 border border-gray-200 rounded-lg hover:border-red-300 transition-colors cursor-pointer"
+                                @click="goToPopulation">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                                        style="background: rgba(197,40,92,0.1);">
+                                        <i class="ph ph-clipboard-text text-lg" style="color: var(--life-red);"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-800 text-sm">入组审核</div>
+                                        <div class="text-xs text-gray-500">{{ populationStats.pending }} 名待审核</div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-400">审核纳排条件匹配结果，决定是否入组</p>
+                            </div>
+                            <div class="p-4 border border-gray-200 rounded-lg hover:border-red-300 transition-colors cursor-pointer"
+                                @click="goToPopulation">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                                        style="background: rgba(197,40,92,0.1);">
+                                        <i class="ph ph-tree-structure text-lg" style="color: var(--life-red);"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-800 text-sm">人群分组</div>
+                                        <div class="text-xs text-gray-500">实验组 / 对照组</div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-400">管理队列内患者的分组与归属</p>
+                            </div>
+                            <div class="p-4 border border-gray-200 rounded-lg hover:border-red-300 transition-colors cursor-pointer"
+                                @click="goToPopulation">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                                        style="background: rgba(197,40,92,0.1);">
+                                        <i class="ph ph-upload-simple text-lg" style="color: var(--life-red);"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-800 text-sm">批量导入</div>
+                                        <div class="text-xs text-gray-500">Excel / 患者ID列表</div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-400">批量导入患者数据至队列</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 待审核患者列表 -->
+                    <div class="bg-white rounded-lg border border-gray-200" v-if="pendingPatients.length > 0">
+                        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-gray-800">
+                                <i class="ph ph-clock mr-1" style="color: #b54708;"></i> 待审核患者
+                            </h3>
+                            <span class="text-xs text-gray-500">{{ pendingPatients.length }} 名待处理</span>
+                        </div>
+                        <el-table :data="pendingPatients" style="width: 100%"
+                            :header-cell-style="{ background: '#f9fafb', color: '#374151', fontWeight: 600 }">
+                            <el-table-column label="患者ID" width="150">
+                                <template slot-scope="scope">
+                                    <span class="font-mono text-sm text-gray-800">{{ scope.row.id }}</span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="name" label="姓名" width="100"></el-table-column>
+                            <el-table-column prop="gender" label="性别" width="60"></el-table-column>
+                            <el-table-column prop="age" label="年龄" width="60"></el-table-column>
+                            <el-table-column prop="diagnosis" label="诊断" min-width="180"></el-table-column>
+                            <el-table-column prop="enrollTime" label="入组时间" width="160"></el-table-column>
+                        </el-table>
+                    </div>
+                </div>
+
+                <!-- ===== 纳排条件 Tab ===== -->
+                <div v-if="detailTab === 'criteria'">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="criteria-card">
+                            <div class="criteria-header inclusion">
+                                <i class="ph ph-check-circle"></i> 纳入条件（全部满足）
+                            </div>
+                            <div class="criteria-body">
+                                <div v-for="(item, idx) in criteria.inclusion" :key="idx" class="criteria-row">
+                                    <span class="logic-tag and" v-if="idx > 0">{{ item.logic }}</span>
+                                    <span class="font-medium">{{ item.field }}</span>
+                                    <el-tag size="mini" type="info">{{ item.operator }}</el-tag>
+                                    <span class="text-life-red font-medium">{{ item.value }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header exclusion">
+                                <i class="ph ph-x-circle"></i> 排除条件（满足任一即排除）
+                            </div>
+                            <div class="criteria-body">
+                                <div v-for="(item, idx) in criteria.exclusion" :key="idx" class="criteria-row">
+                                    <span class="logic-tag or" v-if="idx > 0">{{ item.logic }}</span>
+                                    <span class="font-medium">{{ item.field }}</span>
+                                    <el-tag size="mini" type="info">{{ item.operator }}</el-tag>
+                                    <span class="text-life-red font-medium">{{ item.value }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 编辑态 -->
+                    <div v-if="criteriaEditVisible" class="mt-6">
+                        <!-- 编辑工具栏 -->
+                        <div class="edit-toolbar">
+                            <div class="flex items-center gap-2 text-sm">
+                                <i class="ph ph-pencil-simple" style="color: var(--life-red);"></i>
+                                <span class="text-gray-700 font-medium">编辑纳排条件</span>
+                                <span class="text-xs text-gray-400">— 修改后点击保存，变更将即时生效</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <el-button size="small" class="rounded-8px" @click="cancelEditCriteria">取消</el-button>
+                                <el-button size="small" type="primary" class="rounded-8px"
+                                    style="background: var(--life-red); border-color: var(--life-red);"
+                                    @click="saveCriteria">
+                                    <i class="ph ph-floppy-disk mr-1"></i> 保存条件
+                                </el-button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- 编辑纳入条件 -->
+                            <div class="bg-white rounded-lg border border-gray-200">
+                                <div class="p-3 border-b border-gray-100 flex items-center gap-2"
+                                    style="background: #ecfdf3;">
+                                    <i class="ph ph-check-circle" style="color: #027a48;"></i>
+                                    <span class="text-sm font-semibold" style="color: #027a48;">纳入条件（AND）</span>
+                                </div>
+                                <div class="p-3">
+                                    <div v-for="(item, idx) in criteriaEditDraft.inclusion" :key="'ei-'+idx"
+                                        class="criteria-row">
+                                        <span class="logic-tag and" v-if="idx > 0">AND</span>
+                                        <el-select v-model="item.field" size="mini" style="width: 110px;"
+                                            placeholder="字段">
+                                            <el-option label="年龄" value="年龄"></el-option>
+                                            <el-option label="性别" value="性别"></el-option>
+                                            <el-option label="病理诊断" value="病理诊断"></el-option>
+                                            <el-option label="临床分期" value="临床分期"></el-option>
+                                            <el-option label="ECOG评分" value="ECOG评分"></el-option>
+                                            <el-option label="基因突变" value="基因突变"></el-option>
+                                        </el-select>
+                                        <el-select v-model="item.operator" size="mini" style="width: 80px;">
+                                            <el-option label=">=" value=">="></el-option>
+                                            <el-option label="<=" value="<="></el-option>
+                                            <el-option label="=" value="="></el-option>
+                                            <el-option label="包含" value="包含"></el-option>
+                                        </el-select>
+                                        <el-input v-model="item.value" size="mini" style="width: 110px;"
+                                            placeholder="值"></el-input>
+                                        <el-button type="text" size="mini" style="color: #dc2626;"
+                                            @click="criteriaEditDraft.inclusion.splice(idx, 1)">
+                                            <i class="ph ph-trash"></i>
+                                        </el-button>
+                                    </div>
+                                    <el-button size="mini" type="text" class="rounded-8px mt-2"
+                                        @click="addInclusionCondition">
+                                        <i class="ph ph-plus mr-1"></i> 添加
+                                    </el-button>
+                                </div>
+                            </div>
+
+                            <!-- 编辑排除条件 -->
+                            <div class="bg-white rounded-lg border border-gray-200">
+                                <div class="p-3 border-b border-gray-100 flex items-center gap-2"
+                                    style="background: #fef3f2;">
+                                    <i class="ph ph-x-circle" style="color: #b42318;"></i>
+                                    <span class="text-sm font-semibold" style="color: #b42318;">排除条件（OR）</span>
+                                </div>
+                                <div class="p-3">
+                                    <div v-for="(item, idx) in criteriaEditDraft.exclusion" :key="'ex-'+idx"
+                                        class="criteria-row">
+                                        <span class="logic-tag or" v-if="idx > 0">OR</span>
+                                        <el-select v-model="item.field" size="mini" style="width: 110px;"
+                                            placeholder="字段">
+                                            <el-option label="年龄" value="年龄"></el-option>
+                                            <el-option label="既往治疗" value="既往治疗"></el-option>
+                                            <el-option label="合并症" value="合并症"></el-option>
+                                            <el-option label="预期生存" value="预期生存"></el-option>
+                                        </el-select>
+                                        <el-select v-model="item.operator" size="mini" style="width: 80px;">
+                                            <el-option label="包含" value="包含"></el-option>
+                                            <el-option label="不包含" value="不包含"></el-option>
+                                            <el-option label=">=" value=">="></el-option>
+                                            <el-option label="<" value="<"></el-option>
+                                        </el-select>
+                                        <el-input v-model="item.value" size="mini" style="width: 110px;"
+                                            placeholder="值"></el-input>
+                                        <el-button type="text" size="mini" style="color: #dc2626;"
+                                            @click="criteriaEditDraft.exclusion.splice(idx, 1)">
+                                            <i class="ph ph-trash"></i>
+                                        </el-button>
+                                    </div>
+                                    <el-button size="mini" type="text" class="rounded-8px mt-2"
+                                        @click="addExclusionCondition">
+                                        <i class="ph ph-plus mr-1"></i> 添加
+                                    </el-button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 即时数据预览 -->
+                        <div class="mt-4 bg-white rounded-lg border border-gray-200 p-4">
+                            <div class="flex items-center gap-3">
+                                <i class="ph ph-magnifying-glass text-lg" style="color: var(--life-red);"></i>
+                                <div>
+                                    <span class="text-sm font-semibold text-gray-800">即时数据预览</span>
+                                    <span class="text-xs text-gray-400 ml-2">基于当前条件，预计匹配以下数据</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-4 mt-3">
+                                <div class="text-center p-3 rounded-lg" style="background: #f9fafb;">
+                                    <div class="text-lg font-bold" style="color: var(--life-red);">{{
+                                        criteriaPreviewCount }}</div>
+                                    <div class="text-xs text-gray-500">预计匹配人数</div>
+                                </div>
+                                <div class="text-center p-3 rounded-lg" style="background: #f9fafb;">
+                                    <div class="text-lg font-bold text-gray-800">{{ criteriaEditDraft.inclusion.length
+                                        }}</div>
+                                    <div class="text-xs text-gray-500">纳入条件数</div>
+                                </div>
+                                <div class="text-center p-3 rounded-lg" style="background: #f9fafb;">
+                                    <div class="text-lg font-bold text-gray-800">{{ criteriaEditDraft.exclusion.length
+                                        }}</div>
+                                    <div class="text-xs text-gray-500">排除条件数</div>
+                                </div>
+                                <div class="text-center p-3 rounded-lg" style="background: #f9fafb;">
+                                    <div class="text-lg font-bold text-green-600">89%</div>
+                                    <div class="text-xs text-gray-500">数据完整度</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 只读态操作栏 -->
+                    <div v-if="!criteriaEditVisible" class="mt-6 bg-white rounded-lg border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-semibold text-gray-800">纳排条件操作</h3>
+                                <p class="text-sm text-gray-500 mt-1">调整纳排条件将影响后续自动入组筛选结果</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <el-button size="small" plain class="rounded-8px">保存为模板</el-button>
+                                <el-button size="small" type="primary" class="rounded-8px"
+                                    style="background: var(--life-red); border-color: var(--life-red);"
+                                    @click="startEditCriteria">
+                                    <i class="ph ph-pencil-simple mr-1"></i> 编辑条件
+                                </el-button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 成员管理 Tab ===== -->
+                <div v-if="detailTab === 'members'">
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="overview-stat-card">
+                            <div class="stat-value">{{ memberStats.total }}</div>
+                            <div class="stat-label">总成员数</div>
+                        </div>
+                        <div class="overview-stat-card">
+                            <div class="stat-value" style="color: #027a48;">{{ memberStats.active }}</div>
+                            <div class="stat-label">已激活</div>
+                        </div>
+                        <div class="overview-stat-card">
+                            <div class="stat-value" style="color: #b54708;">{{ memberStats.pending }}</div>
+                            <div class="stat-label">待激活</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg border border-gray-200">
+                        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <el-input v-model="memberSearch" placeholder="搜索姓名、部门、邮箱" clearable
+                                    prefix-icon="el-icon-search" style="width: 260px;"></el-input>
+                                <el-select v-model="memberRoleFilter" placeholder="全部角色" clearable
+                                    style="width: 140px;">
+                                    <el-option v-for="r in permissionRoles" :key="r.value" :label="r.label"
+                                        :value="r.value"></el-option>
+                                </el-select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <el-button size="small" plain class="rounded-8px" @click="showPermissions">
+                                    <i class="ph ph-key mr-1"></i> 权限矩阵
+                                </el-button>
+                                <el-button size="small" type="primary" class="rounded-8px" @click="showInviteDialog"
+                                    style="background: var(--life-red); border-color: var(--life-red);">
+                                    <i class="ph ph-user-plus mr-1"></i> 邀请成员
+                                </el-button>
+                            </div>
+                        </div>
+                        <el-table :data="filteredMembers" style="width: 100%"
+                            :header-cell-style="{ background: '#f9fafb', color: '#374151', fontWeight: 600 }">
+                            <el-table-column label="成员" min-width="240">
+                                <template slot-scope="scope">
+                                    <div class="flex items-center gap-3">
+                                        <div class="member-avatar" :class="{ pending: scope.row.status === 'pending' }">
+                                            {{ scope.row.avatar }}
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-800">{{ scope.row.name }}</div>
+                                            <div class="text-xs text-gray-500">{{ scope.row.department }}</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="角色" width="140">
+                                <template slot-scope="scope">
+                                    <el-tag size="small" :type="scope.row.role === 'PI' ? 'danger' :
+                                        scope.row.role === 'Co-PI' ? 'warning' :
+                                        scope.row.role === 'CRC' ? '' :
+                                        scope.row.role === 'DM' ? 'success' :
+                                        scope.row.role === 'STAT' ? 'info' : ''">
+                                        {{ scope.row.roleText }}
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="email" label="邮箱" min-width="200"></el-table-column>
+                            <el-table-column prop="phone" label="电话" width="120"></el-table-column>
+                            <el-table-column label="状态" width="100">
+                                <template slot-scope="scope">
+                                    <span class="status-tag" :class="'status-' + scope.row.status">
+                                        {{ scope.row.statusText }}
+                                    </span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="joinTime" label="加入时间" width="110"></el-table-column>
+                            <el-table-column prop="lastActive" label="最近活跃" width="140"></el-table-column>
+                            <el-table-column label="操作" width="140" fixed="right">
+                                <template slot-scope="scope">
+                                    <el-button type="text" size="mini" @click="showRoleChange(scope.row)">角色</el-button>
+                                    <el-button type="text" size="mini" style="color: #dc2626;"
+                                        @click="removeMember(scope.row)">移除</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </div>
+                </div>
+
+                <!-- ===== 活动日志 Tab ===== -->
+                <div v-if="detailTab === 'log'">
+                    <div class="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 class="text-base font-semibold text-gray-800 mb-4">
+                            <i class="ph ph-clock-counter-clockwise mr-1" style="color: var(--life-red);"></i> 队列活动日志
+                        </h3>
+                        <div v-for="(log, idx) in activityLog" :key="idx" class="activity-timeline-item">
+                            <div class="activity-dot" :class="log.type">
+                                <i class="ph" :class="getActivityIcon(log.type)"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div class="action-text">
+                                    <span class="font-medium">{{ log.user }}</span>
+                                    {{ log.action }}
+                                </div>
+                                <div class="action-time">{{ log.time }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 弹窗区域 ==================== -->
+
+        <!-- 快速创建队列弹窗 -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center"
+            v-if="createDialogVisible && createMode === 'quick'" @click.self="createDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-520px shadow-xl">
+                <div class="modal-header steel">
+                    <i class="ph ph-plus-circle mr-2"></i> 快速创建队列
+                </div>
+                <div class="modal-body">
+                    <el-form :model="createForm" label-width="100px">
+                        <el-form-item label="队列名称" required>
+                            <el-input v-model="createForm.name" placeholder="请输入队列名称"></el-input>
+                        </el-form-item>
+                        <el-form-item label="研究类型" required>
+                            <el-select v-model="createForm.type" placeholder="请选择研究类型" class="w-full">
+                                <el-option label="观察性研究" value="observational"></el-option>
+                                <el-option label="实验性研究" value="experimental"></el-option>
+                                <el-option label="登记研究" value="registry"></el-option>
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="目标样本量">
+                            <el-input-number v-model="createForm.targetCount" :min="1" class="w-full"></el-input-number>
+                        </el-form-item>
+                        <el-form-item label="队列描述">
+                            <el-input type="textarea" :rows="3" v-model="createForm.description"
+                                placeholder="描述研究背景与目的"></el-input>
+                        </el-form-item>
+                    </el-form>
+                    <div class="mt-2 text-center">
+                        <el-button type="text" class="text-sm" @click="createMode = 'wizard'">
+                            <i class="ph ph-compass mr-1"></i> 切换到完整向导（含纳排条件、伦理配置）
+                        </el-button>
+                    </div>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="createDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="primary" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);" @click="quickCreate">
+                        创建空队列
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 完整向导创建队列 -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center"
+            v-if="createDialogVisible && createMode === 'wizard'" @click.self="createDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-720px shadow-xl">
+                <div class="modal-header steel">
+                    <i class="ph ph-compass mr-2"></i> 完整创建向导
+                </div>
+                <div class="modal-body" style="overflow-y: auto;">
+                    <!-- 步骤条 -->
+                    <el-steps :active="createStep" finish-status="success" align-center class="mb-6">
+                        <el-step title="基本信息"></el-step>
+                        <el-step title="数据来源"></el-step>
+                        <el-step title="纳排条件"></el-step>
+                        <el-step title="伦理配置"></el-step>
+                    </el-steps>
+
+                    <!-- Step 1: 基本信息 -->
+                    <div v-if="createStep === 0">
+                        <el-form :model="createForm" label-width="100px">
+                            <el-form-item label="队列名称" required>
+                                <el-input v-model="createForm.name" placeholder="请输入队列名称"></el-input>
+                            </el-form-item>
+                            <el-form-item label="研究类型" required>
+                                <el-select v-model="createForm.type" placeholder="请选择研究类型" class="w-full">
+                                    <el-option label="观察性研究" value="observational"></el-option>
+                                    <el-option label="实验性研究" value="experimental"></el-option>
+                                    <el-option label="登记研究" value="registry"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="研究分期">
+                                <el-select v-model="createForm.phase" placeholder="可选" class="w-full">
+                                    <el-option label="探索性" value="exploratory"></el-option>
+                                    <el-option label="预实验" value="pilot"></el-option>
+                                    <el-option label="正式研究" value="formal"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="目标样本量">
+                                <el-input-number v-model="createForm.targetCount" :min="1"
+                                    class="w-full"></el-input-number>
+                            </el-form-item>
+                            <el-form-item label="计划起止">
+                                <el-date-picker v-model="createForm.dateRange" type="daterange" start-placeholder="开始日期"
+                                    end-placeholder="结束日期" style="width: 100%;">
+                                </el-date-picker>
+                            </el-form-item>
+                            <el-form-item label="队列描述">
+                                <el-input type="textarea" :rows="3" v-model="createForm.description"
+                                    placeholder="描述研究背景与目的"></el-input>
+                            </el-form-item>
+                        </el-form>
+                    </div>
+
+                    <!-- Step 2: 数据来源 -->
+                    <div v-if="createStep === 1">
+                        <div class="mb-3 text-sm text-gray-600">
+                            选择队列患者的数据来源方式，入组后也可在「人群管理」中批量导入患者。
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="source-card" :class="{ active: createForm.source === 'dataset' }"
+                                @click="createForm.source = 'dataset'">
+                                <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3"
+                                    :style="{ background: createForm.source === 'dataset' ? 'rgba(197,40,92,0.1)' : '#f3f4f6' }">
+                                    <i class="ph ph-database text-xl"
+                                        :style="{ color: createForm.source === 'dataset' ? 'var(--life-red)' : '#9ca3af' }"></i>
+                                </div>
+                                <div class="text-sm font-semibold text-gray-800 text-center">从动态数据集导入</div>
+                                <div class="text-xs text-gray-500 text-center mt-1">推荐方式，自动匹配符合条件的患者</div>
+                                <div v-if="createForm.source === 'dataset'" class="mt-3">
+                                    <el-select v-model="createForm.datasetId" placeholder="选择数据集" class="w-full"
+                                        size="small">
+                                        <el-option label="肺癌患者登记数据集 (342人)" value="ds1"></el-option>
+                                        <el-option label="实体瘤免疫治疗数据集 (128人)" value="ds2"></el-option>
+                                    </el-select>
+                                    <div class="text-xs mt-2 text-center font-medium" style="color: #027a48;"
+                                        v-if="createForm.datasetId">
+                                        <i class="ph ph-check-circle mr-1"></i> 预计匹配 <strong>187</strong> 名患者
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="source-card" :class="{ active: createForm.source === 'copy' }"
+                                @click="createForm.source = 'copy'">
+                                <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3"
+                                    :style="{ background: createForm.source === 'copy' ? 'rgba(197,40,92,0.1)' : '#f3f4f6' }">
+                                    <i class="ph ph-copy text-xl"
+                                        :style="{ color: createForm.source === 'copy' ? 'var(--life-red)' : '#9ca3af' }"></i>
+                                </div>
+                                <div class="text-sm font-semibold text-gray-800 text-center">从现有队列复制</div>
+                                <div class="text-xs text-gray-500 text-center mt-1">复制已有队列的患者列表</div>
+                            </div>
+                            <div class="source-card" :class="{ active: createForm.source === 'empty' }"
+                                @click="createForm.source = 'empty'">
+                                <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3"
+                                    :style="{ background: createForm.source === 'empty' ? 'rgba(197,40,92,0.1)' : '#f3f4f6' }">
+                                    <i class="ph ph-folder-open text-xl"
+                                        :style="{ color: createForm.source === 'empty' ? 'var(--life-red)' : '#9ca3af' }"></i>
+                                </div>
+                                <div class="text-sm font-semibold text-gray-800 text-center">创建空队列</div>
+                                <div class="text-xs text-gray-500 text-center mt-1">后续在人群管理中添加患者</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: 纳排条件 -->
+                    <div v-if="createStep === 2">
+                        <div class="mb-3 flex items-center justify-between">
+                            <span class="text-sm text-gray-600">定义纳入/排除标准，系统将自动筛选符合条件的患者</span>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-gray-400">暂不配置</span>
+                                <el-switch v-model="skipCriteria" size="small"></el-switch>
+                                <el-button size="mini" type="text" class="rounded-8px">
+                                    <i class="ph ph-clock-counter-clockwise mr-1"></i> 从模板加载
+                                </el-button>
+                            </div>
+                        </div>
+
+                        <div v-if="skipCriteria" class="text-center py-6">
+                            <div class="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center"
+                                style="background: #f3f4f6;">
+                                <i class="ph ph-skip-forward text-2xl text-gray-400"></i>
+                            </div>
+                            <p class="text-sm text-gray-500">已跳过纳排条件配置</p>
+                            <p class="text-xs text-gray-400 mt-1">可在创建队列后，在详情页「纳排条件」标签页中配置</p>
+                        </div>
+                        <template v-else>
+                            <!-- 纳入条件区 -->
+                            <div class="criteria-card mb-4">
+                                <div class="criteria-header inclusion">
+                                    <i class="ph ph-check-circle"></i> 纳入条件（全部满足 AND）
+                                </div>
+                                <div class="criteria-body">
+                                    <div v-for="(item, idx) in wizardCriteria.inclusion" :key="'wi-'+idx"
+                                        class="criteria-row">
+                                        <span class="logic-tag and" v-if="idx > 0">AND</span>
+                                        <el-select v-model="item.field" size="mini" style="width: 120px;"
+                                            placeholder="字段">
+                                            <el-option label="年龄" value="age"></el-option>
+                                            <el-option label="性别" value="gender"></el-option>
+                                            <el-option label="病理诊断" value="diagnosis"></el-option>
+                                            <el-option label="临床分期" value="stage"></el-option>
+                                            <el-option label="ECOG评分" value="ecog"></el-option>
+                                            <el-option label="基因突变" value="gene"></el-option>
+                                        </el-select>
+                                        <el-select v-model="item.operator" size="mini" style="width: 80px;">
+                                            <el-option label=">=" value=">="></el-option>
+                                            <el-option label="<=" value="<="></el-option>
+                                            <el-option label="=" value="="></el-option>
+                                            <el-option label="包含" value="contains"></el-option>
+                                        </el-select>
+                                        <el-input v-model="item.value" size="mini" style="width: 120px;"
+                                            placeholder="值"></el-input>
+                                        <el-button type="text" size="mini" style="color: #dc2626;"
+                                            @click="wizardCriteria.inclusion.splice(idx, 1)">
+                                            <i class="ph ph-trash"></i>
+                                        </el-button>
+                                    </div>
+                                    <el-button size="mini" type="text" class="rounded-8px mt-2"
+                                        @click="wizardCriteria.inclusion.push({ field: 'age', operator: '>=', value: '' })">
+                                        <i class="ph ph-plus mr-1"></i> 添加纳入条件
+                                    </el-button>
+                                </div>
+                            </div>
+
+                            <!-- 排除条件区 -->
+                            <div class="criteria-card mb-4">
+                                <div class="criteria-header exclusion">
+                                    <i class="ph ph-x-circle"></i> 排除条件（满足任一即排除 OR）
+                                </div>
+                                <div class="criteria-body">
+                                    <div v-for="(item, idx) in wizardCriteria.exclusion" :key="'we-'+idx"
+                                        class="criteria-row">
+                                        <span class="logic-tag or" v-if="idx > 0">OR</span>
+                                        <el-select v-model="item.field" size="mini" style="width: 120px;"
+                                            placeholder="字段">
+                                            <el-option label="年龄" value="age"></el-option>
+                                            <el-option label="性别" value="gender"></el-option>
+                                            <el-option label="病理诊断" value="diagnosis"></el-option>
+                                            <el-option label="临床分期" value="stage"></el-option>
+                                            <el-option label="既往治疗" value="priorTreatment"></el-option>
+                                            <el-option label="合并症" value="comorbidity"></el-option>
+                                        </el-select>
+                                        <el-select v-model="item.operator" size="mini" style="width: 80px;">
+                                            <el-option label="包含" value="contains"></el-option>
+                                            <el-option label="不包含" value="notContains"></el-option>
+                                            <el-option label=">=" value=">="></el-option>
+                                            <el-option label="<=" value="<="></el-option>
+                                        </el-select>
+                                        <el-input v-model="item.value" size="mini" style="width: 120px;"
+                                            placeholder="值"></el-input>
+                                        <el-button type="text" size="mini" style="color: #dc2626;"
+                                            @click="wizardCriteria.exclusion.splice(idx, 1)">
+                                            <i class="ph ph-trash"></i>
+                                        </el-button>
+                                    </div>
+                                    <el-button size="mini" type="text" class="rounded-8px mt-2"
+                                        @click="wizardCriteria.exclusion.push({ field: '', operator: 'contains', value: '' })">
+                                        <i class="ph ph-plus mr-1"></i> 添加排除条件
+                                    </el-button>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-lg text-sm flex items-start gap-2"
+                                style="background: #f0f9ff; color: #175cd3;">
+                                <i class="ph ph-info mt-0.5"></i>
+                                <span>纳排条件可在创建队列后随时编辑。配置完成后系统将在每日凌晨自动执行筛查。</span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Step 4: 伦理配置 -->
+                    <div v-if="createStep === 3">
+                        <el-form :model="createForm" label-width="100px">
+                            <el-form-item label="IRB编号">
+                                <el-input v-model="createForm.irbNo" placeholder="例：IRB-2026-0001"></el-input>
+                            </el-form-item>
+                            <el-form-item label="批准日期">
+                                <el-date-picker v-model="createForm.irbDate" type="date" placeholder="选择日期"
+                                    style="width: 100%;">
+                                </el-date-picker>
+                            </el-form-item>
+                            <el-form-item label="批件文件">
+                                <el-upload action="#" :auto-upload="false" :limit="1">
+                                    <el-button size="small" plain class="rounded-8px">
+                                        <i class="ph ph-upload-simple mr-1"></i> 上传伦理批件
+                                    </el-button>
+                                    <template slot="tip">
+                                        <div class="text-xs text-gray-400">支持 PDF、JPG 格式，最大 20MB</div>
+                                    </template>
+                                </el-upload>
+                            </el-form-item>
+                            <el-form-item label="知情同意">
+                                <el-switch v-model="createForm.consentRequired" active-text="需要" inactive-text="不需要">
+                                </el-switch>
+                            </el-form-item>
+                            <div class="mt-4 p-3 rounded-lg text-sm flex items-start gap-2"
+                                style="background: #fff8e5; color: #b54708;">
+                                <i class="ph ph-warning mt-0.5"></i>
+                                <span>伦理配置可在创建后补充，但建议在入组前完成伦理审批。未完成伦理配置的队列将标记为「伦理待审批」。</span>
+                            </div>
+                        </el-form>
+                    </div>
+                </div>
+                <div class="modal-footer flex justify-between">
+                    <el-button @click="createMode = 'quick'" class="rounded-8px" v-if="createStep === 0">
+                        <i class="ph ph-arrow-left mr-1"></i> 简化创建
+                    </el-button>
+                    <div v-else></div>
+                    <div class="flex gap-2">
+                        <el-button v-if="createStep > 0" class="rounded-8px" @click="prevStep">
+                            <i class="ph ph-arrow-left mr-1"></i> 上一步
+                        </el-button>
+                        <el-button v-if="createStep < 3" type="primary" class="rounded-8px"
+                            style="background: var(--life-red); border-color: var(--life-red);" @click="nextStep">
+                            下一步 <i class="ph ph-arrow-right ml-1"></i>
+                        </el-button>
+                        <el-button v-if="createStep === 3" type="primary" class="rounded-8px"
+                            style="background: var(--life-red); border-color: var(--life-red);" @click="wizardCreate">
+                            <i class="ph ph-check-circle mr-1"></i> 完成创建
+                        </el-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 锁定确认弹窗 -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="lockDialogVisible"
+            @click.self="lockDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-520px shadow-xl">
+                <div class="modal-header dark">
+                    <i class="ph ph-lock mr-2"></i> 锁定队列数据
+                </div>
+                <div class="modal-body text-center py-6">
+                    <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center"
+                        style="background: rgba(197,40,92,0.1);">
+                        <i class="ph ph-lock-duotone text-3xl" style="color: var(--life-red);"></i>
+                    </div>
+                    <p class="text-gray-800 font-semibold text-base mb-2">确认锁定当前队列数据？</p>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        锁定后将生成当前时点的完整数据快照，基线数据不再随源系统更新。<br>
+                        锁定操作可以撤销，但会留下永久审计记录。
+                    </p>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="lockDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="danger" class="rounded-8px" @click="confirmLock">
+                        <i class="ph ph-lock mr-1"></i> 确认锁定
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 邀请成员弹窗 -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="inviteDialogVisible"
+            @click.self="inviteDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-480px shadow-xl">
+                <div class="modal-header red">
+                    <i class="ph ph-user-plus mr-2"></i> 邀请新成员加入队列
+                </div>
+                <div class="modal-body">
+                    <el-form :model="inviteForm" label-width="80px">
+                        <el-form-item label="姓名" required>
+                            <el-input v-model="inviteForm.name" placeholder="请输入成员姓名"></el-input>
+                        </el-form-item>
+                        <el-form-item label="邮箱" required>
+                            <el-input v-model="inviteForm.email" placeholder="请输入工作邮箱"></el-input>
+                        </el-form-item>
+                        <el-form-item label="角色">
+                            <el-select v-model="inviteForm.role" class="w-full">
+                                <el-option v-for="r in permissionRoles" :key="r.value" :label="r.label + ' - ' + r.desc"
+                                    :value="r.value"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </el-form>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="inviteDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="primary" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);" @click="confirmInvite">
+                        <i class="ph ph-paper-plane-tilt mr-1"></i> 发送邀请
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 变更角色弹窗 -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="roleChangeDialogVisible"
+            @click.self="roleChangeDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-420px shadow-xl">
+                <div class="modal-header dark">
+                    <i class="ph ph-arrows-clockwise mr-2"></i> 变更成员角色
+                </div>
+                <div class="modal-body" v-if="roleChangeTarget">
+                    <div class="flex items-center gap-3 mb-5 pb-4 border-b border-gray-100">
+                        <div class="member-avatar">{{ roleChangeTarget.avatar }}</div>
+                        <div>
+                            <div class="font-semibold text-gray-800">{{ roleChangeTarget.name }}</div>
+                            <div class="text-xs text-gray-500">{{ roleChangeTarget.department }}</div>
+                        </div>
+                    </div>
+                    <el-form label-width="70px">
+                        <el-form-item label="当前角色">
+                            <el-tag type="info">{{ roleChangeTarget.roleText }}</el-tag>
+                        </el-form-item>
+                        <el-form-item label="新角色">
+                            <el-select v-model="roleChangeNewRole" class="w-full">
+                                <el-option v-for="r in permissionRoles" :key="r.value" :label="r.label"
+                                    :value="r.value"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </el-form>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="roleChangeDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="primary" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);" @click="confirmRoleChange">
+                        <i class="ph ph-check mr-1"></i> 确认变更
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 权限矩阵弹窗 -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="permDialogVisible"
+            @click.self="permDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-720px shadow-xl">
+                <div class="modal-header steel">
+                    <i class="ph ph-key mr-2"></i> 角色权限矩阵
+                </div>
+                <div class="modal-body overflow-x-auto">
+                    <table class="permission-grid">
+                        <thead>
+                            <tr>
+                                <th>角色</th>
+                                <th>查看数据</th>
+                                <th>编辑设置</th>
+                                <th>管理入组</th>
+                                <th>随访录入</th>
+                                <th>数据导出</th>
+                                <th>成员管理</th>
+                                <th>锁定数据</th>
+                                <th>归档队列</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="r in permissionRoles" :key="r.value">
+                                <td class="font-medium">{{ r.label }}</td>
+                                <td v-for="perm in ['view','edit','enroll','followup','export','manageMember','lockData','archive']"
+                                    :key="perm" class="text-center">
+                                    <i class="ph"
+                                        :class="permissionMatrix[r.value][perm] ? 'ph-check perm-check' : 'ph-x perm-cross'"></i>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer flex justify-end">
+                    <el-button @click="permDialogVisible = false" class="rounded-8px">关闭</el-button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="cohort_v2.data.js"></script>
+    <script src="cohort_v3.js"></script>
+</body>
+
+</html>

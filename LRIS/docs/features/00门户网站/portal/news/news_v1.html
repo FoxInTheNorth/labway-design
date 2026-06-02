@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新闻与公告 - 淮海医学科技创新中心</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset/normalize.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=HarmonyOS+Sans+SC:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../components/navbar_v1.css" />
+    <link rel="stylesheet" href="../components/breadcrumb.css" />
+    <link rel="stylesheet" href="../components/footer_v1.css" />
+    <link rel="stylesheet" href="../components/sidebar.css" />
+    <style>
+        /* News List */
+        .news-category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .news-category-header h2 {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .news-count {
+            font-size: 13px;
+            color: #909399;
+            background: #f5f7fa;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .news-item-sub {
+            display: flex;
+            align-items: stretch;
+            gap: 16px;
+            padding: 0;
+            border-bottom: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 10px;
+            background: #fafafa;
+            overflow: hidden;
+            height: 130px;
+            margin-bottom: 12px;
+        }
+
+        .news-item-sub:hover {
+            background: #f0f0f0;
+        }
+
+        .news-item-image {
+            width: 180px;
+            min-height: 130px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .news-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .news-item-sub:hover .news-item-image img {
+            transform: scale(1.05);
+        }
+
+        .news-item-body {
+            flex: 1;
+            min-width: 0;
+            padding: 14px 16px 14px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-item-title-sub {
+            font-size: 15px;
+            color: #333;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-item-excerpt {
+            font-size: 13px;
+            color: #909399;
+            line-height: 1.6;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-item-date {
+            font-size: 12px;
+            color: #b3b3b3;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .news-item-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            background: #f0f0f0;
+            color: #606266;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .pagination-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #606266;
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pagination-btn:hover:not(.disabled):not(.active) {
+            border-color: #555;
+            color: #333;
+        }
+
+        .pagination-btn.active {
+            background: #555;
+            color: #fff;
+            border-color: #555;
+        }
+
+        .pagination-btn.disabled {
+            color: #c0c4cc;
+            cursor: not-allowed;
+            border-color: #f0f0f0;
+        }
+
+        /* News Detail */
+        .news-detail-wrapper {
+            max-width: 760px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #606266;
+            font-size: 14px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .news-detail-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .news-detail-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 24px;
+        }
+
+        .news-detail-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #909399;
+        }
+
+        .news-detail-meta-item i {
+            font-size: 15px;
+        }
+
+        .detail-content-sub {
+            line-height: 2;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .detail-content-sub p {
+            margin-bottom: 16px;
+        }
+
+        /* Empty state */
+        .news-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #c0c4cc;
+        }
+
+        .news-empty i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .news-empty p {
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body class="page-sub">
+    <nav class="portal-navbar">
+        <a href="../index/index_v1.html" class="navbar-brand">
+            <img src="../../assets/logo1.png" alt="Logo" class="navbar-logo" />
+            <span class="navbar-title">淮海医学科技创新中心</span>
+        </a>
+        <ul class="navbar-menu">
+            <li class="navbar-menu-item"><a href="../index/index_v1.html" class="navbar-menu-link">首页</a></li>
+            <li class="navbar-menu-item">
+                <span class="navbar-menu-link">中心简介 <i class="ph ph-caret-down arrow-icon"></i></span>
+                <div class="navbar-dropdown">
+                    <a href="../about/about_v1.html?section=vision" class="navbar-dropdown-item">愿景使命</a>
+                    <a href="../about/about_v1.html?section=director" class="navbar-dropdown-item">主任寄语</a>
+                    <a href="../about/about_v1.html?section=org" class="navbar-dropdown-item">组织架构</a>
+                    <a href="../about/about_v1.html?section=intro" class="navbar-dropdown-item">中心简介</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item">
+                <span class="navbar-menu-link">科学研究 <i class="ph ph-caret-down arrow-icon"></i></span>
+                <div class="navbar-dropdown">
+                    <a href="../research/research_v1.html?section=team" class="navbar-dropdown-item">研究团队</a>
+                    <a href="../research/research_v1.html?section=frontier" class="navbar-dropdown-item">研究前沿</a>
+                    <a href="../research/research_v1.html?section=lecture" class="navbar-dropdown-item">学术讲座</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item">
+                <span class="navbar-menu-link">中心设置 <i class="ph ph-caret-down arrow-icon"></i></span>
+                <div class="navbar-dropdown">
+                    <a href="../centers/centers_v1.html?center=bigdata" class="navbar-dropdown-item">健康医疗大数据中心</a>
+                    <a href="../centers/centers_v1.html?center=innovation" class="navbar-dropdown-item">科技创新与公共服务中心</a>
+                    <a href="../centers/centers_v1.html?center=clinical" class="navbar-dropdown-item">临床研究与医学转化中心</a>
+                    <a href="../centers/centers_v1.html?center=biobank" class="navbar-dropdown-item">生物样本中心</a>
+                    <a href="../centers/centers_v1.html?center=precision" class="navbar-dropdown-item">精准医学中心</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item active">
+                <span class="navbar-menu-link">新闻与公告 <i class="ph ph-caret-down arrow-icon"></i></span>
+                <div class="navbar-dropdown">
+                    <a href="news_v1.html?category=dynamic" class="navbar-dropdown-item">中心动态</a>
+                    <a href="news_v1.html?category=notice" class="navbar-dropdown-item">通知公告</a>
+                    <a href="news_v1.html?category=news" class="navbar-dropdown-item">新闻动态</a>
+                    <a href="news_v1.html?category=policy" class="navbar-dropdown-item">政策法规</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item"><a href="../resources/resources_v1.html" class="navbar-menu-link">资源共享</a></li>
+            <li class="navbar-menu-item"><a href="../systems/systems_v1.html" class="navbar-menu-link">系统关联</a></li>
+        </ul>
+    </nav>
+
+    <div class="portal-breadcrumb">
+        <div class="portal-breadcrumb-inner">
+            <a href="../index/index_v1.html" class="portal-breadcrumb-item">首页</a>
+            <span class="portal-breadcrumb-separator"><i class="ph ph-caret-right"></i></span>
+            <span class="portal-breadcrumb-current">新闻与公告</span>
+        </div>
+    </div>
+
+    <div class="sub-content">
+        <div class="sub-sidebar" id="sidebar"></div>
+        <div class="sub-main">
+            <div id="news-list-box">
+                <div class="news-category-header" id="news-header"></div>
+                <div id="news-list"></div>
+            </div>
+            <div id="news-detail" style="display:none;"></div>
+        </div>
+    </div>
+
+    <footer class="portal-footer">
+        <div class="footer-content">
+            <div class="footer-info">
+                <div class="footer-info-title">淮海医学科技创新中心</div>
+                <div class="footer-info-item"><i class="ph ph-map-pin"></i>
+                    地址：安徽省宿州市埕桥区某某路某某号
+                </div>
+                <div class="footer-info-item"><i class="ph ph-phone"></i> 电话：0557-XXXXXXXX</div>
+                <div class="footer-info-item"><i class="ph ph-envelope"></i> 邮箱：innovation@hospital.com
+                </div>
+            </div>
+            <div class="footer-links">
+                <div class="footer-links-title">快捷链接</div>
+                <ul class="footer-links-list">
+                    <li><a href="../about/about_v1.html?section=intro">中心简介</a></li>
+                    <li><a href="../research/research_v1.html?section=team">研究团队</a></li>
+                    <li><a href="../centers/centers_v1.html">中心设置</a></li>
+                    <li><a href="news_v1.html?category=notice">通知公告</a></li>
+                    <li><a href="../resources/resources_v1.html">资源共享</a></li>
+                    <li><a href="../systems/systems_v1.html">系统关联</a></li>
+                </ul>
+            </div>
+            <div class="footer-qrcode">
+                <div class="footer-qrcode-title">关注我们</div>
+                <div class="footer-qrcode-img"><span>公众号二维码</span></div>
+            </div>
+        </div>
+        <div class="footer-copyright">Copyright &copy; 2026 淮海医学科技创新中心 All Rights
+            Reserved</div>
+    </footer>
+
+    <script src="news_v1.data.js"></script>
+    <script src="news_v1.js"></script>
+</body>
+
+</html>

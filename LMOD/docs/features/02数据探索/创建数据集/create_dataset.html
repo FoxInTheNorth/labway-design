@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建数据集 - Labway LMOD</title>
+    <!-- Vue 2 -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.min.js"></script>
+    <!-- Element UI -->
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.14/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/element-ui@2.15.14/lib/index.js"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+    <!-- UnoCSS Runtime -->
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime@0.58.0/uno.global.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="create_dataset.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- 顶部导航 -->
+        <header class="app-header">
+            <div class="app-logo">
+                <i class="ph ph-squares-four" style="font-size:20px;color:var(--life-red)"></i>
+                <span>Labway</span> LMOD
+            </div>
+            <nav class="header-nav">
+                <a href="#">首页</a>
+                <a href="#" class="active">数据管理</a>
+                <a href="#">科研队列</a>
+                <a href="#">系统设置</a>
+            </nav>
+            <div class="header-right">
+                <span style="font-size:18px;cursor:pointer;color:rgba(255,255,255,0.6)">
+                    <i class="ph ph-bell"></i>
+                </span>
+                <div class="user-avatar">研</div>
+            </div>
+        </header>
+
+        <!-- 面包屑 -->
+        <div class="breadcrumb-bar">
+            <a href="#">数据集管理</a>
+            <span>/</span>
+            <span class="current">创建数据集</span>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="page-body">
+            <!-- Stepper -->
+            <div class="stepper">
+                <template v-for="(step, idx) in steps">
+                    <div class="step-item" :class="{ active: currentStep === idx + 1, done: currentStep > idx + 1 }">
+                        <div class="step-number">
+                            <i v-if="currentStep > idx + 1" class="ph ph-check" style="font-size:16px"></i>
+                            <span v-else>{{ idx + 1 }}</span>
+                        </div>
+                        <span class="step-label">{{ step }}</span>
+                    </div>
+                    <div v-if="idx < steps.length - 1" class="step-line" :class="{ done: currentStep > idx + 1 }"></div>
+                </template>
+            </div>
+
+            <!-- Step 1: 选择数据来源 -->
+            <div v-if="currentStep === 1" class="content-card step-content">
+                <h2>选择数据来源</h2>
+                <p class="subtitle">选择数据的来源类型，系统将自动加载对应的映射规则</p>
+
+                <div class="source-grid">
+                    <div v-for="src in sources" :key="src.id" class="source-card"
+                        :class="{ selected: selectedSource === src.id }" @click="selectedSource = src.id">
+                        <i :class="src.icon" class="source-icon"></i>
+                        <div class="source-name">{{ src.name }}</div>
+                        <div class="source-desc">{{ src.desc }}</div>
+                    </div>
+                </div>
+
+                <div class="visibility-section">
+                    <label>数据可见性</label>
+                    <div class="visibility-options">
+                        <div v-for="vis in visibilityOptions" :key="vis.id" class="visibility-option"
+                            :class="{ selected: selectedVisibility === vis.id }" @click="selectedVisibility = vis.id">
+                            <i :class="vis.icon"></i>
+                            <div>
+                                <div class="vis-title">{{ vis.title }}</div>
+                                <div class="vis-desc">{{ vis.desc }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: 上传文件 -->
+            <div v-if="currentStep === 2" class="content-card step-content">
+                <h2>上传文件</h2>
+                <p class="subtitle">上传需要导入的数据文件，支持批量上传多个文件</p>
+
+                <div class="upload-zone" :class="{ dragover: isDragover }" @dragover.prevent="isDragover = true"
+                    @dragleave="isDragover = false" @drop.prevent="handleDrop" @click="triggerUpload">
+                    <i class="ph ph-cloud-arrow-up upload-icon"></i>
+                    <div class="upload-text">拖拽文件到此处，或 <em>点击选择文件</em></div>
+                    <div class="upload-formats">支持格式: .xlsx .csv .tsv .maf</div>
+                </div>
+
+                <div class="file-list" v-if="uploadedFiles.length > 0">
+                    <div v-for="(file, idx) in uploadedFiles" :key="idx" class="file-item">
+                        <i class="ph ph-file-text file-icon"></i>
+                        <div class="file-info">
+                            <div class="file-name">{{ file.name }}</div>
+                            <div class="file-size">{{ file.size }}</div>
+                            <div class="progress-bar" v-if="file.status === 'parsing'">
+                                <div class="progress-fill" :style="{ width: file.progress + '%' }"></div>
+                            </div>
+                        </div>
+                        <div class="file-status" :class="file.status">
+                            {{ file.statusText }}
+                        </div>
+                        <div class="file-actions">
+                            <button v-if="file.status === 'ready'" title="预览">
+                                <i class="ph ph-eye"></i>
+                            </button>
+                            <button @click.stop="removeFile(idx)" title="删除">
+                                <i class="ph ph-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="empty-state" style="margin-top:16px">
+                    <i class="ph ph-files empty-icon"></i>
+                    <p>暂无文件，请上传数据文件</p>
+                </div>
+            </div>
+
+            <!-- Step 3: 字段映射 -->
+            <div v-if="currentStep === 3" class="content-card step-content">
+                <h2>字段映射</h2>
+                <p class="subtitle">系统已自动识别源文件字段并推荐映射到标准字段，请确认映射关系</p>
+
+                <div class="mapping-stats">
+                    <div class="mapping-stat">
+                        <span class="stat-dot green"></span>
+                        已匹配 {{ autoCount }} 个
+                    </div>
+                    <div class="mapping-stat">
+                        <span class="stat-dot yellow"></span>
+                        待确认 {{ fuzzyCount }} 个
+                    </div>
+                    <div class="mapping-stat">
+                        <span class="stat-dot red"></span>
+                        未映射 {{ unmatchCount }} 个
+                    </div>
+                </div>
+
+                <div class="mapping-tools">
+                    <button class="btn btn-sm btn-default" @click="autoConfirmAll">
+                        <i class="ph ph-check-circle"></i> 全选自动匹配
+                    </button>
+                    <button class="btn btn-sm btn-text" @click="clearAll">
+                        <i class="ph ph-x-circle"></i> 清除所有
+                    </button>
+                </div>
+
+                <table class="mapping-table">
+                    <thead>
+                        <tr>
+                            <th style="width:40px">
+                                <input type="checkbox" :checked="allSelected" @change="toggleAll">
+                            </th>
+                            <th>源字段名</th>
+                            <th>目标标准字段</th>
+                            <th style="width:120px">置信度</th>
+                            <th style="width:80px">状态</th>
+                            <th style="width:60px">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(field, idx) in fieldMappings" :key="idx"
+                            :style="{ opacity: field.status === 'unmatch' && ignoreUnmapped ? 0.4 : 1 }">
+                            <td>
+                                <input type="checkbox" v-model="field.selected" :disabled="field.status === 'unmatch'">
+                            </td>
+                            <td>
+                                <span class="source-field">{{ field.source }}</span>
+                            </td>
+                            <td>
+                                <span v-if="field.target" class="target-field">{{ field.target }}</span>
+                                <span v-else class="target-field unmatched">[未匹配]</span>
+                            </td>
+                            <td>
+                                <span class="confidence-badge" :class="{
+                                          high: field.confidence >= 0.8,
+                                          medium: field.confidence >= 0.5 && field.confidence < 0.8,
+                                          low: field.confidence < 0.5
+                                      }">
+                                    {{ (field.confidence * 100).toFixed(0) }}%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="mapping-action-btn" :class="{
+                                          auto: field.status === 'auto',
+                                          fuzzy: field.status === 'fuzzy',
+                                          unmatch: field.status === 'unmatch'
+                                      }">
+                                    {{ field.status === 'auto' ? '✓' : field.status === 'fuzzy' ? '?' : '✗' }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-text" @click="editMapping(idx)" title="编辑映射">
+                                    <i class="ph ph-pencil-simple"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="unmapped-section">
+                    <label>未映射字段处理</label>
+                    <el-radio-group v-model="ignoreUnmapped">
+                        <el-radio :label="false">写入扩展字段表 (JSON存储，灵活扩展)</el-radio>
+                        <el-radio :label="true">忽略这些字段</el-radio>
+                    </el-radio-group>
+                </div>
+            </div>
+
+            <!-- Step 4: 确认创建 -->
+            <div v-if="currentStep === 4" class="content-card step-content">
+                <h2>确认导入</h2>
+                <p class="subtitle">请确认以下信息无误后点击"确认导入"</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ recordCount }}</div>
+                        <div class="stat-label">总记录数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ mappedFieldCount }}</div>
+                        <div class="stat-label">映射字段数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ unmatchCount }}</div>
+                        <div class="stat-label">忽略字段数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ patientCount }}</div>
+                        <div class="stat-label">覆盖患者数</div>
+                    </div>
+                </div>
+
+                <div class="confirm-section">
+                    <h3><i class="ph ph-file-text"></i> 数据集信息</h3>
+                    <table class="confirm-table">
+                        <tr>
+                            <td>数据集名称</td>
+                            <td>
+                                <el-input v-model="datasetName" placeholder="请输入数据集名称" size="medium"
+                                    style="max-width:400px">
+                                </el-input>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>数据描述</td>
+                            <td>
+                                <el-input v-model="datasetDesc" type="textarea" :rows="2" placeholder="可选，描述数据集用途"
+                                    style="max-width:500px">
+                                </el-input>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>数据来源</td>
+                            <td>{{ sourceLabel }}</td>
+                        </tr>
+                        <tr>
+                            <td>可见性</td>
+                            <td>
+                                <el-tag :type="selectedVisibility === 'private' ? 'info' : 'success'" size="small">
+                                    {{ selectedVisibility === 'private' ? '仅自己可见 (私有)' : '全平台可见 (公开)' }}
+                                </el-tag>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="confirm-section">
+                    <h3>
+                        <i class="ph ph-list-checks"></i> 字段映射预览
+                        <button class="collapse-header" @click="showMappingPreview = !showMappingPreview">
+                            {{ showMappingPreview ? '收起' : '查看' + mappedFieldCount + '个已映射字段 →' }}
+                        </button>
+                    </h3>
+                    <div v-if="showMappingPreview">
+                        <table class="mapping-table" style="margin-top:8px">
+                            <thead>
+                                <tr>
+                                    <th>源字段</th>
+                                    <th>目标字段</th>
+                                    <th>置信度</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(field, idx) in confirmedFields" :key="idx">
+                                    <td><span class="source-field">{{ field.source }}</span></td>
+                                    <td><span class="target-field">{{ field.target }}</span></td>
+                                    <td>
+                                        <span class="confidence-badge high">
+                                            {{ (field.confidence * 100).toFixed(0) }}%
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="warning-banner">
+                    <i class="ph ph-warning" style="font-size:18px;flex-shrink:0"></i>
+                    确认后数据将写入基础数据库。如选择"公开"将对全平台所有用户可见。
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="footer-bar">
+            <div class="footer-inner">
+                <div>
+                    <button v-if="currentStep > 1" class="btn btn-default" @click="prevStep">
+                        <i class="ph ph-arrow-left"></i> 上一步
+                    </button>
+                    <button v-else class="btn btn-text">取消</button>
+                </div>
+                <div style="display:flex;gap:12px;align-items:center">
+                    <span v-if="currentStep < 4" style="font-size:13px;color:#9ca3af">
+                        步骤 {{ currentStep }} / {{ steps.length }}
+                    </span>
+                    <button v-if="currentStep < 4" class="btn btn-primary" :disabled="!canNext" @click="nextStep">
+                        下一步 <i class="ph ph-arrow-right"></i>
+                    </button>
+                    <button v-else class="btn btn-primary" :disabled="!datasetName" @click="handleImport">
+                        <i class="ph ph-check-circle"></i> 确认导入
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="create_dataset.data.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    steps: ['选择来源', '上传文件', '字段映射', '确认创建'],
+                    currentStep: 1,
+
+                    // Step 1
+                    sources: DATA_SOURCES,
+                    visibilityOptions: VISIBILITY_OPTIONS,
+                    selectedSource: 'tcga',
+                    selectedVisibility: 'private',
+
+                    // Step 2
+                    isDragover: false,
+                    uploadedFiles: [],
+
+                    // Step 3
+                    fieldMappings: [],
+                    ignoreUnmapped: false,
+
+                    // Step 4
+                    datasetName: 'TCGA-LUAD 基因数据',
+                    datasetDesc: '',
+                    showMappingPreview: false,
+                    recordCount: 200,
+                    patientCount: 200,
+
+                    // 模拟定时器
+                    _timers: []
+                };
+            },
+            computed: {
+                canNext() {
+                    if (this.currentStep === 1) return !!this.selectedSource;
+                    if (this.currentStep === 2) return this.uploadedFiles.some(f => f.status === 'ready');
+                    if (this.currentStep === 3) return this.fieldMappings.filter(f => f.selected).length > 0;
+                    return true;
+                },
+                sourceLabel() {
+                    const src = this.sources.find(s => s.id === this.selectedSource);
+                    return src ? src.name : '-';
+                },
+                autoCount() {
+                    return this.fieldMappings.filter(f => f.status === 'auto' && f.selected).length;
+                },
+                fuzzyCount() {
+                    return this.fieldMappings.filter(f => f.status === 'fuzzy' && f.selected).length;
+                },
+                unmatchCount() {
+                    return this.fieldMappings.filter(f => f.status === 'unmatch' || !f.selected).length;
+                },
+                mappedFieldCount() {
+                    return this.fieldMappings.filter(f => f.selected && f.target).length;
+                },
+                allSelected() {
+                    return this.fieldMappings.filter(f => f.status !== 'unmatch').every(f => f.selected);
+                },
+                confirmedFields() {
+                    return this.fieldMappings.filter(f => f.selected && f.target);
+                }
+            },
+            methods: {
+                nextStep() {
+                    if (this.currentStep < 4) {
+                        this.currentStep++;
+                        if (this.currentStep === 2 && this.uploadedFiles.length === 0) {
+                            this.loadMockFiles();
+                        }
+                        if (this.currentStep === 3 && this.fieldMappings.length === 0) {
+                            this.loadMockMappings();
+                        }
+                    }
+                },
+                prevStep() {
+                    if (this.currentStep > 1) {
+                        this.currentStep--;
+                    }
+                },
+                handleDrop(e) {
+                    this.isDragover = false;
+                    const files = Array.from(e.dataTransfer.files);
+                    files.forEach(f => {
+                        this.uploadedFiles.push({
+                            name: f.name,
+                            size: this.formatSize(f.size),
+                            status: 'parsing',
+                            statusText: '⏳ 解析中',
+                            progress: 0
+                        });
+                    });
+                    this.simulateParsing();
+                },
+                triggerUpload() {
+                    // 模拟文件选择
+                    const mockNewFile = {
+                        name: 'data_' + Date.now().toString(36) + '.csv',
+                        size: Math.floor(Math.random() * 500) + ' KB',
+                        status: 'parsing',
+                        statusText: '⏳ 解析中',
+                        progress: 0
+                    };
+                    this.uploadedFiles.push(mockNewFile);
+                    this.simulateParsing();
+                },
+                removeFile(idx) {
+                    this.uploadedFiles.splice(idx, 1);
+                },
+                formatSize(bytes) {
+                    if (bytes < 1024) return bytes + ' B';
+                    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                    return (bytes / 1048576).toFixed(1) + ' MB';
+                },
+                loadMockFiles() {
+                    if (this.uploadedFiles.length === 0) {
+                        MOCK_FILES.forEach(f => {
+                            this.uploadedFiles.push({ ...f, progress: f.status === 'ready' ? 100 : 60 });
+                        });
+                        this.simulateParsing();
+                    }
+                },
+                loadMockMappings() {
+                    this.fieldMappings = MOCK_FIELD_MAPPINGS.map(f => ({
+                        ...f,
+                        selected: f.status !== 'unmatch'
+                    }));
+                },
+                simulateParsing() {
+                    this.uploadedFiles.forEach((file, idx) => {
+                        if (file.status === 'parsing') {
+                            const timer = setInterval(() => {
+                                file.progress = Math.min(file.progress + Math.random() * 30, 100);
+                                if (file.progress >= 100) {
+                                    clearInterval(timer);
+                                    file.status = 'ready';
+                                    file.statusText = '✅ 就绪';
+                                    file.progress = 100;
+                                }
+                            }, 400);
+                            this._timers.push(timer);
+                        }
+                    });
+                },
+                autoConfirmAll() {
+                    this.fieldMappings.forEach(f => {
+                        if (f.status !== 'unmatch') {
+                            f.selected = true;
+                        }
+                    });
+                },
+                clearAll() {
+                    this.fieldMappings.forEach(f => {
+                        f.selected = false;
+                    });
+                },
+                toggleAll(e) {
+                    const checked = e.target.checked;
+                    this.fieldMappings.forEach(f => {
+                        if (f.status !== 'unmatch') {
+                            f.selected = checked;
+                        }
+                    });
+                },
+                editMapping(idx) {
+                    this.$message.info('编辑映射: ' + this.fieldMappings[idx].source);
+                },
+                handleImport() {
+                    if (!this.datasetName) {
+                        this.$message.warning('请输入数据集名称');
+                        return;
+                    }
+                    this.$confirm(
+                        '确认将 ' + this.recordCount + ' 条记录导入为数据集"' + this.datasetName + '"？',
+                        '确认导入',
+                        {
+                            confirmButtonText: '确认导入',
+                            cancelButtonText: '再想想',
+                            type: 'warning'
+                        }
+                    ).then(() => {
+                        this.$message.success('数据集创建成功！');
+                    }).catch(() => { });
+                }
+            },
+            beforeDestroy() {
+                this._timers.forEach(t => clearInterval(t));
+            }
+        });
+    </script>
+</body>
+
+</html>

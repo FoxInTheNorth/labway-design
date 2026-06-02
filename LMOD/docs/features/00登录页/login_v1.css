@@ -1,0 +1,574 @@
+:root {
+    --life-red: rgb(197, 40, 92);
+    --life-red-90: rgba(197, 40, 92, 0.9);
+    --life-red-10: rgba(197, 40, 92, 0.1);
+    --light-red: rgb(213, 133, 145);
+    --dark-gray: rgb(62, 58, 57);
+    --quality-gray: rgb(179, 179, 179);
+    --quality-light-gray: rgb(229, 229, 229);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans SC", sans-serif;
+    color: #334155;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* ===== 登录页全屏容器 ===== */
+.login-page {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ===== 背景图层 ===== */
+.login-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+    transition: background-image 0.5s ease;
+}
+
+/* 深色叠加层，保证卡片可读 */
+.login-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+            rgba(26, 31, 46, 0.35) 0%,
+            rgba(45, 58, 75, 0.25) 40%,
+            rgba(30, 41, 59, 0.30) 70%,
+            rgba(15, 23, 42, 0.40) 100%);
+    z-index: 1;
+}
+
+/* ===== 登录卡片 ===== */
+.login-card {
+    position: relative;
+    z-index: 10;
+    width: 420px;
+    max-width: calc(100vw - 48px);
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.18),
+        0 4px 16px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    padding: 48px 40px 40px;
+    animation: cardSlideUp 0.6s ease-out;
+}
+
+@keyframes cardSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ===== 品牌区域 ===== */
+.brand-section {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.brand-logo-img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+}
+
+.brand-logo-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--life-red);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.brand-logo-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: white;
+}
+
+.brand-logo-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.brand-logo-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--dark-gray);
+    line-height: 1.1;
+    letter-spacing: 0.5px;
+}
+
+.brand-logo-sub {
+    font-size: 11px;
+    color: #9ca3af;
+    letter-spacing: 0.3px;
+}
+
+.brand-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 6px;
+}
+
+.brand-code {
+    font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1f2937;
+    letter-spacing: 4px;
+}
+
+/* ===== 表单区域 ===== */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group {
+    position: relative;
+}
+
+.form-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.form-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 18px;
+    color: #9ca3af;
+    pointer-events: none;
+    z-index: 2;
+    transition: color 0.2s;
+}
+
+.form-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 44px 0 44px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #1f2937;
+    background: #f9fafb;
+    outline: none;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.form-input::placeholder {
+    color: #9ca3af;
+}
+
+.form-input:focus {
+    border-color: var(--life-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(197, 40, 92, 0.1);
+}
+
+.form-input:focus~.form-icon,
+.form-input:focus+.form-icon {
+    color: var(--life-red);
+}
+
+/* 密码显示/隐藏切换 */
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    font-size: 18px;
+    color: #9ca3af;
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+
+.password-toggle:hover {
+    color: #6b7280;
+}
+
+/* ===== 登录按钮 ===== */
+.login-btn {
+    width: 100%;
+    height: 48px;
+    background: linear-gradient(135deg, var(--life-red) 0%, #d58591 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #a01e48 0%, var(--life-red) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 0;
+}
+
+.login-btn:hover::before {
+    opacity: 1;
+}
+
+.login-btn:hover {
+    box-shadow: 0 4px 16px rgba(197, 40, 92, 0.35);
+    transform: translateY(-1px);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(197, 40, 92, 0.25);
+}
+
+.login-btn span,
+.login-btn i {
+    position: relative;
+    z-index: 1;
+}
+
+/* 加载状态 */
+.login-btn.loading {
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.login-btn .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===== 错误提示 ===== */
+.login-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #b91c1c;
+    animation: shakeError 0.4s ease;
+}
+
+@keyframes shakeError {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20% {
+        transform: translateX(-6px);
+    }
+
+    40% {
+        transform: translateX(6px);
+    }
+
+    60% {
+        transform: translateX(-4px);
+    }
+
+    80% {
+        transform: translateX(4px);
+    }
+}
+
+.login-error i {
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+/* ===== 底部版权 ===== */
+.login-footer {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 10;
+}
+
+.login-footer p {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    letter-spacing: 0.3px;
+}
+
+/* ===== 产品切换提示（开发调试用，生产环境隐藏） ===== */
+.product-switcher {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+}
+
+.product-switcher .switch-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+}
+
+.product-switcher .switch-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    color: white;
+}
+
+.product-switcher .switch-btn.active {
+    background: var(--life-red);
+    border-color: var(--life-red);
+    color: white;
+}
+
+/* ===== 响应式适配 ===== */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 36px 28px 32px;
+        border-radius: 12px;
+        margin: 0 16px;
+    }
+
+    .brand-logo {
+        margin-bottom: 16px;
+    }
+
+    .brand-logo-img {
+        height: 36px;
+    }
+
+    .brand-title {
+        font-size: 17px;
+    }
+
+    .brand-code {
+        font-size: 13px;
+    }
+
+    .form-input {
+        height: 44px;
+        font-size: 13px;
+    }
+
+    .login-btn {
+        height: 44px;
+        font-size: 14px;
+    }
+
+    .product-switcher {
+        top: 12px;
+        right: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .product-switcher .switch-btn {
+        font-size: 11px;
+        padding: 5px 10px;
+    }
+
+    .login-footer p {
+        font-size: 11px;
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .login-card {
+        padding: 28px 20px 24px;
+    }
+
+    .brand-logo-name {
+        font-size: 20px;
+    }
+}
+
+/* ===== 角色选择下拉框 ===== */
+.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    color: #6b7280;
+}
+
+.form-select option {
+    color: #1f2937;
+    background: white;
+}
+
+.form-select:invalid,
+.form-select option[value=""] {
+    color: #9ca3af;
+}
+
+/* ===== 验证码区域 ===== */
+.captcha-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.captcha-input-wrapper {
+    flex: 1;
+}
+
+.captcha-input {
+    width: 100% !important;
+}
+
+.captcha-img {
+    width: 120px;
+    height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1.5px solid #e5e7eb;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f0f0;
+}
+
+.captcha-img:hover {
+    border-color: var(--life-red);
+    box-shadow: 0 0 0 3px rgba(197, 40, 92, 0.1);
+}
+
+.captcha-img canvas {
+    width: 120px;
+    height: 48px;
+    display: block;
+}
+
+/* ===== 记住密码 / 免费注册 ===== */
+.form-extra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: #6b7280;
+    user-select: none;
+}
+
+.remember-me input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--life-red);
+    cursor: pointer;
+}
+
+.remember-me .checkmark {
+    display: none;
+}
+
+.register-link {
+    color: var(--life-red);
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.register-link:hover {
+    color: #a01e48;
+    text-decoration: underline;
+}
+
+/* ===== ElementUI 覆盖（如有引入） ===== */
+.el-input__inner {
+    border-radius: 10px !important;
+}

@@ -1,0 +1,122 @@
+/* Left sidebar layout for sub-pages */
+.page-sub {
+    padding-top: 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.sub-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 40px 48px;
+    width: 100%;
+    display: flex;
+    gap: 24px;
+    box-sizing: border-box;
+}
+
+.sub-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 16px 0;
+    position: sticky;
+    top: 92px;
+    height: fit-content;
+}
+
+.sidebar-item {
+    display: block;
+    padding: 12px 24px;
+    font-size: 14px;
+    color: #606266;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    text-decoration: none;
+}
+
+.sidebar-item:hover {
+    background: #f5f7fa;
+    color: #555;
+}
+
+.sidebar-item.active {
+    color: #555;
+    border-left-color: #555;
+    background: rgba(85, 85, 85, 0.05);
+    font-weight: 600;
+}
+
+.sub-main {
+    flex: 1;
+    min-width: 0;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 32px;
+}
+
+.sub-main h2 {
+    font-size: 22px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.sub-main p {
+    line-height: 1.8;
+    color: #333;
+    margin-bottom: 16px;
+}
+
+/* Director page */
+.about-director {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+}
+
+.about-director-photo {
+    flex-shrink: 0;
+}
+
+/* Org chart */
+.org-chart {
+    text-align: center;
+}
+
+.org-node {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #f5f7fa;
+    border-radius: 8px;
+    margin: 4px;
+    font-size: 14px;
+}
+
+.org-top {
+    background: #555;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 32px;
+    margin-bottom: 0;
+}
+
+.org-line {
+    width: 2px;
+    height: 24px;
+    background: #ccc;
+    margin: 0 auto;
+}
+
+.org-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}

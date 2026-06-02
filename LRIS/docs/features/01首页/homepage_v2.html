@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRIS - 科研实验室管理系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset@0.58.0/tailwind.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime@0.58.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.14/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+    <link rel="stylesheet" href="homepage_v2.css">
+</head>
+
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="ph ph-dna"></i>
+                    </div>
+                    <span class="logo-text">Labway</span>
+                    <span class="logo-sub">兰卫医学</span>
+                </div>
+                <h1 class="header-title">科研实验室管理系统</h1>
+                <div class="user-section">
+                    <el-dropdown trigger="click">
+                        <div class="user-avatar">
+                            <i class="ph ph-user-circle"></i>
+                        </div>
+                        <el-dropdown-menu slot="dropdown">
+                            <div class="user-dropdown-header">
+                                <div class="user-avatar-large">
+                                    <i class="ph ph-user-circle"></i>
+                                </div>
+                                <div class="user-info-text">
+                                    <div class="user-name">{{ userInfo.name }}</div>
+                                    <div class="user-meta">
+                                        <span class="user-dept"><i class="ph ph-buildings"></i> {{ userInfo.department
+                                            }}</span>
+                                        <span class="user-role"><i class="ph ph-identification-badge"></i> {{
+                                            userInfo.role }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <el-dropdown-item divided>
+                                <i class="ph ph-key"></i>
+                                <span>修改密码</span>
+                            </el-dropdown-item>
+                            <el-dropdown-item>
+                                <i class="ph ph-gear"></i>
+                                <span>系统设置</span>
+                            </el-dropdown-item>
+                            <el-dropdown-item divided>
+                                <i class="ph ph-sign-out"></i>
+                                <span>退出登录</span>
+                            </el-dropdown-item>
+                        </el-dropdown-menu>
+                    </el-dropdown>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="page-layout">
+                <!-- 左侧栏 -->
+                <aside class="left-sidebar">
+                    <!-- 科研项目 -->
+                    <div class="sidebar-card">
+                        <div class="sidebar-card-header">科研项目</div>
+                        <div class="sidebar-card-body">
+                            <div class="project-grid">
+                                <div class="project-cell" @click="openProjectList('立项中')">
+                                    <div class="project-label">立项中</div>
+                                    <div class="project-num">{{ projectStats.initiating }}</div>
+                                </div>
+                                <div class="project-cell" @click="openProjectList('在研')">
+                                    <div class="project-label">在研</div>
+                                    <div class="project-num">{{ projectStats.researching }}</div>
+                                </div>
+                                <div class="project-cell" @click="openProjectList('已结题')">
+                                    <div class="project-label">已结题</div>
+                                    <div class="project-num">{{ projectStats.completed }}</div>
+                                </div>
+                            </div>
+                            <div class="project-warn-row">
+                                <div class="warn-cell" @click="openProjectList('将到期')">
+                                    <span class="warn-label">将到期</span>
+                                    <span class="warn-num warning">{{ projectStats.expiring }}</span>
+                                </div>
+                                <div class="warn-cell" @click="openProjectList('已超期')">
+                                    <span class="warn-label">已超期</span>
+                                    <span class="warn-num danger">{{ projectStats.overdue }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 仪器预约 + 学习 + 快捷入口 -->
+                    <div class="left-sidebar-section">
+                        <div class="sidebar-card">
+                            <div class="sidebar-card-header">仪器预约</div>
+                            <div class="sidebar-card-body">
+                                <div class="instrument-grid">
+                                    <div class="instrument-cell" @click="openInstrumentList('使用中')">
+                                        <div class="instrument-label">使用中</div>
+                                        <div class="instrument-num">{{ instrumentStats.inUse }}</div>
+                                    </div>
+                                    <div class="instrument-cell" @click="openInstrumentList('审批中')">
+                                        <div class="instrument-label">审批中</div>
+                                        <div class="instrument-num">{{ instrumentStats.approving }}</div>
+                                    </div>
+                                    <div class="instrument-cell" @click="openInstrumentList('已预约')">
+                                        <div class="instrument-label">已预约</div>
+                                        <div class="instrument-num">{{ instrumentStats.booked }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-card">
+                            <div class="sidebar-card-header">学习平台</div>
+                            <div class="sidebar-card-body">
+                                <div class="study-grid">
+                                    <div class="study-cell" @click="openStudyList('培训')">
+                                        <div class="study-label">培训</div>
+                                        <div class="study-num">{{ studyStats.training }}</div>
+                                    </div>
+                                    <div class="study-cell" @click="openStudyList('课程')">
+                                        <div class="study-label">课程</div>
+                                        <div class="study-num">{{ studyStats.courses }}</div>
+                                    </div>
+                                    <div class="study-cell" @click="openStudyList('考试')">
+                                        <div class="study-label">考试</div>
+                                        <div class="study-num">{{ studyStats.exams }}</div>
+                                    </div>
+                                </div>
+                                <div class="study-warn-row">
+                                    <span class="study-extra">我的学分</span>
+                                    <span class="study-extra-num">{{ studyStats.credits }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-card quick-sidebar">
+                            <div class="sidebar-card-header">功能模块</div>
+                            <div class="sidebar-card-body">
+                                <div class="quick-grid-sidebar">
+                                    <div v-for="(item, idx) in quickLinks" :key="idx" class="quick-item-sidebar"
+                                        @click="openQuickLink(item)">
+                                        <div class="quick-icon-sidebar" :style="{ background: item.color }">
+                                            <i :class="item.icon"></i>
+                                        </div>
+                                        <span class="quick-label-sidebar">{{ item.label }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- 右侧主区域 -->
+                <div class="right-main">
+                    <!-- 轮播图 -->
+                    <div class="banner-section">
+                        <el-carousel height="180px" :interval="5000" arrow="hover">
+                            <el-carousel-item v-for="(item, index) in carouselData" :key="index">
+                                <div class="banner-item" :style="{ background: item.color }">
+                                    <div class="banner-content">
+                                        <h3>{{ item.title }}</h3>
+                                        <p>{{ item.description }}</p>
+                                    </div>
+                                    <div class="banner-icon">
+                                        <i :class="item.icon"></i>
+                                    </div>
+                                </div>
+                            </el-carousel-item>
+                        </el-carousel>
+                    </div>
+
+                    <!-- 待办事项 + 公告 -->
+                    <div class="content-row" :style="{ minHeight: leftSidebarHeight }">
+                        <div class="card todo-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="ph ph-warning-circle"></i> 待办事项 <span
+                                        class="view-all-arrow" @click="openTodoList"><i
+                                            class="ph ph-caret-right"></i></span></span>
+                            </div>
+                            <div class="card-body">
+                                <div class="todo-tabs">
+                                    <span v-for="tab in todoTabs" :key="tab.key" class="todo-tab"
+                                        :class="{ active: todoActiveTab === tab.key }"
+                                        @click="todoActiveTab = tab.key">{{ tab.label }}
+                                        <span v-if="tab.count > 0" class="todo-badge-dot">{{ tab.count }}</span>
+                                    </span>
+                                </div>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>申请类型</th>
+                                            <th>事项内容</th>
+                                            <th>发起人</th>
+                                            <th>发起时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(item, idx) in filteredTodos" :key="idx"
+                                            @click="openTodoDetail(item)">
+                                            <td>{{ item.typeName }}</td>
+                                            <td class="content-cell">{{ item.title }}</td>
+                                            <td>{{ item.initiator }}</td>
+                                            <td>{{ item.date }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card notice-card">
+                            <div class="card-header">
+                                <span class="card-title"><i class="ph ph-megaphone"></i> 公告 <span class="view-all-arrow"
+                                        @click="openNoticeList"><i class="ph ph-caret-right"></i></span></span>
+                            </div>
+                            <div class="card-body">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>公告标题</th>
+                                            <th>发布时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(item, idx) in noticeList" :key="idx"
+                                            @click="openNoticeDetail(item)">
+                                            <td class="content-cell">
+                                                {{ item.title }}
+                                                <i v-if="item.hasAttachment" class="ph ph-paperclip attach-icon"></i>
+                                            </td>
+                                            <td>{{ item.time }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 日历 + 当日事件 组合组件 -->
+                    <div class="calendar-events-card card">
+                        <div class="calendar-events-header">
+                            <div class="calendar-events-title">
+                                <span class="card-title"><i class="ph ph-calendar-blank"></i> 日历与日程</span>
+                            </div>
+                            <div class="calendar-nav-inline">
+                                <select v-model="calYear" class="cal-select" @change="updateCalendar">
+                                    <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}年</option>
+                                </select>
+                                <select v-model="calMonth" class="cal-select" @change="updateCalendar">
+                                    <option v-for="m in 12" :key="m" :value="m">{{ m }}月</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="calendar-events-body">
+                            <div class="calendar-events-left">
+                                <div class="mini-calendar-main">
+                                    <div class="cal-weekdays-main">
+                                        <span v-for="d in ['一','二','三','四','五','六','日']" :key="d">{{ d }}</span>
+                                    </div>
+                                    <div class="cal-days-main">
+                                        <div v-for="(day, idx) in calendarDays" :key="idx" class="cal-day-main"
+                                            :class="{ 'other': day.isOther, 'today': day.isToday, 'has-event': day.hasEvent }"
+                                            @click="day.date && selectDay(day)">
+                                            <span v-if="day.date">{{ day.date }}</span>
+                                            <span v-if="day.hasEvent" class="event-dot-main"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="calendar-events-right">
+                                <!-- <div class="events-header">
+                                    <span class="events-title"><i class="ph ph-clock"></i> 当日事件</span>
+                                </div> -->
+                                <div class="today-events-main">
+                                    <div v-for="(event, idx) in todayEvents" :key="idx" class="today-event-item-main">
+                                        <span class="event-type-tag-main" :class="'tag-' + event.type">【{{
+                                            event.typeName }}】</span>
+                                        <span class="event-desc-main">{{ event.title }}</span>
+                                        <span class="event-time-main">{{ event.time }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.14/lib/index.js"></script>
+    <script src="homepage_v1.data.js"></script>
+    <script src="homepage_v2.js"></script>
+</body>
+
+</html>

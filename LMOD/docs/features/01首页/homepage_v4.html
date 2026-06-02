@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway LMOD - 科研看板</title>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="homepage_v4.css">
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div id="app">
+        <!-- ===== 顶部导航 ===== -->
+        <header class="app-header">
+            <div class="flex items-center gap-10">
+                <div class="app-logo text-xl font-bold">
+                    <span>Labway</span> LMOD
+                </div>
+                <nav class="el-menu--horizontal border-0" style="background: transparent;">
+                    <span class="el-menu-item"
+                        style="color: white; cursor: pointer; border-bottom: 2px solid var(--life-red);">科研看板</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">数据集管理</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">科研队列</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">系统配置</span>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="notification-bell">
+                    <i class="ph ph-bell text-lg"></i>
+                    <span class="notification-dot"></span>
+                </div>
+                <i class="ph ph-circle-question text-lg opacity-70 cursor-pointer"></i>
+                <div class="w-px h-6 bg-gray-500"></div>
+                <span class="text-sm">{{ personal.user.department }}</span>
+                <el-dropdown trigger="click">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold cursor-pointer"
+                        style="background: var(--life-red); color: white;">{{ personal.user.avatar }}</div>
+                    <el-dropdown-menu slot="dropdown">
+                        <el-dropdown-item><i class="ph ph-user mr-2"></i>个人设置</el-dropdown-item>
+                        <el-dropdown-item @click.native="switchView('personal')"><i
+                                class="ph ph-house mr-2"></i>我的工作台</el-dropdown-item>
+                        <el-dropdown-item divided><i class="ph ph-sign-out mr-2"></i>退出登录</el-dropdown-item>
+                    </el-dropdown-menu>
+                </el-dropdown>
+            </div>
+        </header>
+
+        <!-- ===== Tab 页签 ===== -->
+        <div class="page-tabs">
+            <div class="page-tab" :class="{ active: currentView === 'platform' }" @click="switchView('platform')">
+                <i class="ph ph-chart-bar"></i> 科研看板
+            </div>
+            <div class="page-tab" :class="{ active: currentView === 'personal' }" @click="switchView('personal')">
+                <i class="ph ph-user"></i> 我的工作台
+                <el-badge :value="personal.todoList.reduce(function(s,t){ return s+t.count; }, 0)" :max="99"
+                    type="danger" class="ml-1"></el-badge>
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- ===== 科研看板 Tab ===== -->
+        <!-- ======================================================== -->
+        <div v-if="currentView === 'platform'">
+            <!-- ===== Hero Banner ===== -->
+            <div class="hero-banner">
+                <div class="dna-container">
+                    <svg class="dna-helix" viewBox="0 0 160 600" fill="none">
+                        <path class="dna-strand-a"
+                            d="M30 0 C30 25, 130 25, 130 50 C130 75, 30 75, 30 100 C30 125, 130 125, 130 150 C130 175, 30 175, 30 200 C30 225, 130 225, 130 250 C130 275, 30 275, 30 300 C30 325, 130 325, 130 350 C130 375, 30 375, 30 400 C30 425, 130 425, 130 450 C130 475, 30 475, 30 500 C30 525, 130 525, 130 550 C130 575, 30 575, 30 600" />
+                        <path class="dna-strand-b"
+                            d="M130 0 C130 25, 30 25, 30 50 C30 75, 130 75, 130 100 C130 125, 30 125, 30 150 C30 175, 130 175, 130 200 C130 225, 30 225, 30 250 C30 275, 130 275, 130 300 C130 325, 30 325, 30 350 C30 375, 130 375, 130 400 C130 425, 30 425, 30 450 C30 475, 130 475, 130 500 C130 525, 30 525, 30 550 C30 575, 130 575, 130 600" />
+                        <line class="dna-base-pair" x1="55" y1="50" x2="105" y2="50" />
+                        <line class="dna-base-pair" x1="105" y1="100" x2="55" y2="100" />
+                        <line class="dna-base-pair" x1="55" y1="150" x2="105" y2="150" />
+                        <line class="dna-base-pair" x1="105" y1="200" x2="55" y2="200" />
+                        <line class="dna-base-pair" x1="55" y1="250" x2="105" y2="250" />
+                        <line class="dna-base-pair" x1="105" y1="300" x2="55" y2="300" />
+                        <line class="dna-base-pair" x1="55" y1="350" x2="105" y2="350" />
+                        <line class="dna-base-pair" x1="105" y1="400" x2="55" y2="400" />
+                        <line class="dna-base-pair" x1="55" y1="450" x2="105" y2="450" />
+                        <line class="dna-base-pair" x1="105" y1="500" x2="55" y2="500" />
+                        <line class="dna-base-pair" x1="55" y1="550" x2="105" y2="550" />
+                        <circle class="dna-node" cx="30" cy="0" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="50" r="3" />
+                        <circle class="dna-node" cx="30" cy="100" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="150" r="3" />
+                        <circle class="dna-node" cx="30" cy="200" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="250" r="3" />
+                        <circle class="dna-node" cx="30" cy="300" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="350" r="3" />
+                        <circle class="dna-node" cx="30" cy="400" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="450" r="3" />
+                        <circle class="dna-node" cx="30" cy="500" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="550" r="3" />
+                    </svg>
+                    <svg class="dna-helix-shadow" viewBox="0 0 160 600" fill="none">
+                        <path class="dna-strand-a"
+                            d="M30 0 C30 25, 130 25, 130 50 C130 75, 30 75, 30 100 C30 125, 130 125, 130 150 C130 175, 30 175, 30 200 C30 225, 130 225, 130 250 C130 275, 30 275, 30 300 C30 325, 130 325, 130 350 C130 375, 30 375, 30 400 C30 425, 130 425, 130 450 C130 475, 30 475, 30 500 C30 525, 130 525, 130 550 C130 575, 30 575, 30 600" />
+                        <path class="dna-strand-b"
+                            d="M130 0 C130 25, 30 25, 30 50 C30 75, 130 75, 130 100 C130 125, 30 125, 30 150 C30 175, 130 175, 130 200 C130 225, 30 225, 30 250 C30 275, 130 275, 130 300 C130 325, 30 325, 30 350 C30 375, 130 375, 130 400 C130 425, 30 425, 30 450 C30 475, 130 475, 130 500 C130 525, 30 525, 30 550 C30 575, 130 575, 130 600" />
+                        <line class="dna-base-pair" x1="55" y1="50" x2="105" y2="50" />
+                        <line class="dna-base-pair" x1="105" y1="100" x2="55" y2="100" />
+                        <line class="dna-base-pair" x1="55" y1="150" x2="105" y2="150" />
+                        <line class="dna-base-pair" x1="105" y1="200" x2="55" y2="200" />
+                        <line class="dna-base-pair" x1="55" y1="250" x2="105" y2="250" />
+                        <line class="dna-base-pair" x1="105" y1="300" x2="55" y2="300" />
+                        <line class="dna-base-pair" x1="55" y1="350" x2="105" y2="350" />
+                        <line class="dna-base-pair" x1="105" y1="400" x2="55" y2="400" />
+                        <line class="dna-base-pair" x1="55" y1="450" x2="105" y2="450" />
+                        <line class="dna-base-pair" x1="105" y1="500" x2="55" y2="500" />
+                        <line class="dna-base-pair" x1="55" y1="550" x2="105" y2="550" />
+                        <circle class="dna-node" cx="30" cy="0" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="50" r="3" />
+                        <circle class="dna-node" cx="30" cy="100" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="150" r="3" />
+                        <circle class="dna-node" cx="30" cy="200" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="250" r="3" />
+                        <circle class="dna-node" cx="30" cy="300" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="350" r="3" />
+                        <circle class="dna-node" cx="30" cy="400" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="450" r="3" />
+                        <circle class="dna-node" cx="30" cy="500" r="3.5" />
+                        <circle class="dna-node-light" cx="130" cy="550" r="3" />
+                    </svg>
+                </div>
+                <div class="hero-particles">
+                    <div class="hero-particle"></div>
+                    <div class="hero-particle"></div>
+                    <div class="hero-particle"></div>
+                    <div class="hero-particle"></div>
+                    <div class="hero-particle"></div>
+                </div>
+                <div class="max-w-7xl mx-auto px-6 hero-content">
+                    <div class="hero-platform-title"><span>多组学</span>数据管理平台</div>
+                    <div class="hero-slogan">赋能临床科研，激活数据价值 · Labway LMOD</div>
+                    <div class="hero-kpi-row">
+                        <div class="hero-kpi-item">
+                            <div class="kpi-num">{{ kpi.patients.toLocaleString() }}</div>
+                            <div class="kpi-label">病例数</div>
+                        </div>
+                        <div class="hero-kpi-divider"></div>
+                        <div class="hero-kpi-item">
+                            <div class="kpi-num">{{ kpi.samples.toLocaleString() }}</div>
+                            <div class="kpi-label">样本数</div>
+                        </div>
+                        <div class="hero-kpi-divider"></div>
+                        <div class="hero-kpi-item">
+                            <div class="kpi-num">{{ kpi.cohorts }}</div>
+                            <div class="kpi-label">科研队列</div>
+                        </div>
+                        <div class="hero-kpi-divider"></div>
+                        <div class="hero-kpi-item">
+                            <div class="kpi-num">{{ kpi.diseases }}</div>
+                            <div class="kpi-label">覆盖病种</div>
+                        </div>
+                        <div class="hero-kpi-divider"></div>
+                        <div class="hero-kpi-item">
+                            <div class="kpi-num">{{ kpi.files }}</div>
+                            <div class="kpi-label">数据总量</div>
+                        </div>
+                        <div class="hero-kpi-divider"></div>
+                        <div class="hero-kpi-item">
+                            <div class="kpi-num">{{ kpi.completeness }}%</div>
+                            <div class="kpi-label">数据完整率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 主内容区 ===== -->
+            <div class="max-w-7xl mx-auto px-6 py-6">
+                <!-- 操作栏 -->
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <el-select v-model="currentDataset" placeholder="选择数据集" style="width: 380px;" size="small">
+                            <el-option v-for="ds in datasetOptions" :key="ds.value" :label="ds.label"
+                                :value="ds.value"></el-option>
+                            <div style="padding: 8px 12px; border-top: 1px solid #f3f4f6;">
+                                <el-button type="text" size="mini" style="color: var(--life-red);"><i
+                                        class="ph ph-plus mr-1"></i> 新建数据集</el-button>
+                            </div>
+                        </el-select>
+                        <el-input v-model="searchKeyword" placeholder="输入姓名、病案号检索..." style="width: 260px;" clearable
+                            size="small" prefix-icon="el-icon-search"></el-input>
+                    </div>
+                </div>
+
+                <!-- 快捷操作 -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="quick-action-card" v-for="action in quickActions" :key="action.label"
+                        @click="handleQuickAction(action)">
+                        <div class="quick-action-icon" :style="{ background: action.bgColor, color: action.color }">
+                            <i class="ph" :class="action.icon"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-800 text-sm">{{ action.label }}</div>
+                            <div class="text-xs text-gray-500 mt-0.5">{{ action.desc }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图表区域：左右布局 -->
+                <div class="grid grid-cols-12 gap-6 mb-6">
+                    <div class="col-span-9 space-y-6">
+                        <!-- 病例部位分布 + 人体轮廓 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-5">
+                            <h3 class="section-title mb-4"><i class="ph ph-person-arms-spread"></i> 病例部位分布（例）</h3>
+                            <div class="flex gap-6">
+                                <!-- 人体轮廓示意图 -->
+                                <div class="body-outline-container" style="width: 140px; flex-shrink: 0;">
+                                    <div class="body-svg-wrapper">
+                                        <svg viewBox="0 0 100 260" width="120" height="280" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <!-- 头部 -->
+                                            <ellipse cx="50" cy="22" rx="16" ry="19" stroke="#cbd5e1" stroke-width="1.5"
+                                                fill="none" />
+                                            <!-- 颈部 -->
+                                            <line x1="50" y1="41" x2="50" y2="52" stroke="#cbd5e1" stroke-width="1.5" />
+                                            <!-- 肩部 -->
+                                            <line x1="28" y1="58" x2="72" y2="58" stroke="#cbd5e1" stroke-width="1.5" />
+                                            <!-- 躯干 -->
+                                            <path d="M35 58 L32 130 L68 130 L65 58" stroke="#cbd5e1" stroke-width="1.5"
+                                                fill="none" />
+                                            <!-- 手臂 -->
+                                            <line x1="28" y1="58" x2="18" y2="120" stroke="#cbd5e1"
+                                                stroke-width="1.2" />
+                                            <line x1="72" y1="58" x2="82" y2="120" stroke="#cbd5e1"
+                                                stroke-width="1.2" />
+                                            <!-- 腰部 -->
+                                            <path d="M36 130 L38 150 L62 150 L64 130" stroke="#cbd5e1"
+                                                stroke-width="1.5" fill="none" />
+                                            <!-- 腿部 -->
+                                            <line x1="42" y1="150" x2="36" y2="250" stroke="#cbd5e1"
+                                                stroke-width="1.5" />
+                                            <line x1="58" y1="150" x2="64" y2="250" stroke="#cbd5e1"
+                                                stroke-width="1.5" />
+                                            <!-- 膝盖 -->
+                                            <ellipse cx="39" cy="198" rx="4" ry="6" stroke="#cbd5e1" stroke-width="0.8"
+                                                fill="none" />
+                                            <ellipse cx="61" cy="198" rx="4" ry="6" stroke="#cbd5e1" stroke-width="0.8"
+                                                fill="none" />
+                                        </svg>
+                                        <!-- 高亮点 -->
+                                        <div v-for="part in ['甲状腺','肺','乳腺','胃','肝','胰腺','结直肠','卵巢','前列腺','膀胱']"
+                                            :key="part" class="body-highlight-dot"
+                                            :class="{ active: isBodyPartActive(part) }" :style="getBodyPartStyle(part)"
+                                            :title="part"></div>
+                                        <div v-for="part in ['甲状腺','肺','乳腺','胃','肝','胰腺','结直肠','卵巢','前列腺','膀胱']"
+                                            :key="'l-'+part" class="body-highlight-label"
+                                            :class="{ active: isBodyPartActive(part) }" :style="getBodyPartStyle(part)">
+                                            {{ part }}</div>
+                                    </div>
+                                </div>
+                                <!-- 柱状图 -->
+                                <div class="flex-1">
+                                    <div id="bodyPartChart" class="chart-container" style="height: 280px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 组学分布 + 工具箱 -->
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="bg-white rounded-lg border border-gray-200 p-5">
+                                <h3 class="section-title mb-4"><i class="ph ph-chart-donut"></i> 病例组学分布</h3>
+                                <div id="omicsChart" class="chart-container" style="height: 260px;"></div>
+                            </div>
+                            <div class="bg-white rounded-lg border border-gray-200 p-5">
+                                <h3 class="section-title mb-4"><i class="ph ph-toolbox"></i> 工具箱</h3>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="toolbox-item" v-for="tool in toolbox" :key="tool.label">
+                                        <i class="ph" :class="tool.icon"></i><span>{{ tool.label }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 右侧：平台动态 -->
+                    <div class="col-span-3">
+                        <div class="bg-white rounded-lg border border-gray-200 p-5"
+                            style="position: sticky; top: 68px;">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="section-title" style="font-size: 14px;"><i
+                                        class="ph ph-clock-counter-clockwise"></i> 平台动态</h3>
+                                <el-button size="mini" type="text" class="rounded-8px text-xs">全部</el-button>
+                            </div>
+                            <div v-for="(log, idx) in recentActivity" :key="idx" class="activity-timeline-item">
+                                <div class="activity-dot" :class="log.type"><i class="ph"
+                                        :class="getActivityIcon(log.type)"></i></div>
+                                <div class="activity-content">
+                                    <div class="action-text"><span class="font-medium">{{ log.user }}</span> {{
+                                        log.action }}</div>
+                                    <div class="action-time">{{ log.time }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WHO 病例分布 -->
+                <div class="bg-white rounded-lg border border-gray-200 p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="section-title"><i class="ph ph-graph"></i> WHO 病例分布（肿瘤分类概览）</h3>
+                        <el-button size="mini" plain class="rounded-8px" @click="initCharts()"><i
+                                class="ph ph-arrows-clockwise mr-1"></i> 刷新视图</el-button>
+                    </div>
+                    <div id="whoChart" class="chart-container" style="height: 380px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- ===== 我的工作台 Tab ===== -->
+        <!-- ======================================================== -->
+        <div v-if="currentView === 'personal'">
+            <!-- 个人欢迎 Banner -->
+            <div class="personal-banner">
+                <div class="max-w-7xl mx-auto px-6">
+                    <div class="personal-greeting">欢迎回来，<span>{{ personal.user.name }}</span></div>
+                    <div class="personal-role">{{ personal.user.department }} · {{ personal.user.role }}</div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 py-6">
+                <div class="grid grid-cols-12 gap-6">
+                    <!-- 左侧：待办 + 我参与的队列 -->
+                    <div class="col-span-8 space-y-6">
+                        <!-- 我的待办 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-5">
+                            <h3 class="section-title mb-4"><i class="ph ph-clipboard-text"></i> 我的待办</h3>
+                            <div v-for="(todo, idx) in personal.todoList" :key="idx" class="todo-item">
+                                <span class="todo-badge" :class="todo.color"></span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm text-gray-800">{{ todo.title }}</div>
+                                    <div class="text-xs text-gray-400">{{ todo.sub }}</div>
+                                </div>
+                                <span class="text-sm font-semibold" :style="{ color: todo.countColor }">{{ todo.count
+                                    }}</span>
+                            </div>
+                        </div>
+
+                        <!-- 我参与的队列 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-5">
+                            <h3 class="section-title mb-4"><i class="ph ph-rows"></i> 我参与的队列</h3>
+                            <div v-for="cohort in personal.myCohorts" :key="cohort.name" class="cohort-mini-card mb-3">
+                                <span class="status-tag" :class="'status-' + cohort.status">{{ cohort.statusText
+                                    }}</span>
+                                <span class="text-sm font-medium text-gray-700 flex-1">{{ cohort.name }}</span>
+                                <span class="text-xs text-gray-400 mr-3">{{ cohort.role }}</span>
+                                <span class="text-xs text-gray-400"><i class="ph ph-users mr-1"></i>{{ cohort.count
+                                    }}人</span>
+                            </div>
+                        </div>
+
+                        <!-- 私有数据集 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-5">
+                            <h3 class="section-title mb-4"><i class="ph ph-lock"></i> 私有数据集</h3>
+                            <div v-if="personal.privateDatasets.length === 0" class="text-center py-6 text-gray-400">
+                                <i class="ph ph-folder-open text-2xl mb-2 block"></i>暂无私有数据集
+                            </div>
+                            <div v-for="ds in personal.privateDatasets" :key="ds.id" class="private-dataset-row">
+                                <div>
+                                    <div class="font-medium text-sm text-gray-800">{{ ds.name }}</div>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        <i class="ph ph-users mr-1"></i>{{ ds.patients }}人 ·
+                                        <i class="ph ph-calendar mr-1 ml-2"></i>{{ ds.created }} ·
+                                        <span class="text-gray-400">{{ ds.status }}</span>
+                                    </div>
+                                </div>
+                                <el-button size="mini" type="primary" plain class="rounded-8px"
+                                    style="color: var(--life-red); border-color: var(--life-red);">
+                                    <i class="ph ph-upload-simple mr-1"></i> 发布到基础库
+                                </el-button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：数据质量 -->
+                    <div class="col-span-4 space-y-6">
+                        <div class="bg-white rounded-lg border border-gray-200 p-5">
+                            <h3 class="section-title mb-4"><i class="ph ph-seal-check"></i> 数据质量</h3>
+                            <div v-for="(q, idx) in personal.qualityMetrics" :key="idx" class="mb-4 last:mb-0">
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="text-gray-600">{{ q.label }}</span>
+                                    <span class="font-semibold"
+                                        :style="{ color: q.value >= 85 ? '#027a48' : q.value >= 70 ? '#b54708' : '#b42318' }">{{
+                                        q.value }}%</span>
+                                </div>
+                                <div class="quality-bar">
+                                    <div class="fill"
+                                        :style="{ width: q.value + '%', background: q.value >= 85 ? '#10b981' : q.value >= 70 ? '#f59e0b' : '#ef4444' }">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== WHO 详情侧边面板 ===== -->
+        <div class="who-detail-panel" :class="{ open: whoDetailVisible }">
+            <div class="who-detail-header">
+                <h3><i class="ph ph-chart-bar mr-2"></i>{{ whoDetailName }} · 统计概览</h3>
+                <button class="who-detail-close" @click="closeWhoDetail"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="who-detail-body" v-if="whoDetailInfo">
+                <!-- 总病例数 -->
+                <div class="mb-5 text-center p-4 rounded-lg" style="background: #f9fafb;">
+                    <div class="text-3xl font-bold" style="color: var(--life-red);">{{ whoDetailInfo.total }}</div>
+                    <div class="text-sm text-gray-500 mt-1">总病例数</div>
+                </div>
+                <!-- 性别分布 -->
+                <div class="who-detail-stat-row">
+                    <h4><i class="ph ph-gender-intersex"></i> 性别分布</h4>
+                    <div id="detailGenderChart" class="who-mini-chart"></div>
+                </div>
+                <!-- 年龄分布 -->
+                <div class="who-detail-stat-row">
+                    <h4><i class="ph ph-calendar"></i> 年龄分布</h4>
+                    <div id="detailAgeChart" class="who-mini-chart"></div>
+                </div>
+                <!-- 分期分布 -->
+                <div class="who-detail-stat-row">
+                    <h4><i class="ph ph-stethoscope"></i> 临床分期</h4>
+                    <div id="detailStageChart" class="who-mini-chart"></div>
+                </div>
+                <!-- 生存率 -->
+                <div class="who-detail-stat-row">
+                    <h4><i class="ph ph-heartbeat"></i> 生存率</h4>
+                    <div class="space-y-3">
+                        <div v-for="s in whoDetailInfo.survival" :key="s.name">
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="text-gray-600">{{ s.name }}</span>
+                                <span class="font-semibold"
+                                    :style="{ color: s.value >= 60 ? '#027a48' : s.value >= 30 ? '#b54708' : '#b42318' }">{{
+                                    s.value }}%</span>
+                            </div>
+                            <div class="quality-bar">
+                                <div class="fill"
+                                    :style="{ width: s.value + '%', background: s.value >= 60 ? '#10b981' : s.value >= 30 ? '#f59e0b' : '#ef4444' }">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="homepage_v4.data.js"></script>
+    <script src="homepage_v4.js"></script>
+</body>
+
+</html>

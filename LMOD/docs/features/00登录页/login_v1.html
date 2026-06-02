@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway 登录</title>
+    <!-- HarmonyOS Sans SC 字体 -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=HarmonyOS+Sans+SC:wght@400;500;700&display=swap">
+    <!-- 技术栈：与项目保持一致 -->
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <!-- 登录页样式 -->
+    <link rel="stylesheet" href="login_v1.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- 全屏登录容器 -->
+        <div class="login-page">
+            <!-- 背景图层 -->
+            <div class="login-bg" :style="bgStyle"></div>
+
+            <!-- 产品切换器（开发调试用，生产环境可删除） -->
+            <div class="product-switcher">
+                <button class="switch-btn" :class="{ active: currentProduct === 'LMOD' }"
+                    @click="switchProduct('LMOD')">LMOD</button>
+                <button class="switch-btn" :class="{ active: currentProduct === 'LBIA' }"
+                    @click="switchProduct('LBIA')">LBIA</button>
+                <button class="switch-btn" :class="{ active: currentProduct === 'LRIS' }"
+                    @click="switchProduct('LRIS')">LRIS</button>
+            </div>
+
+            <!-- 登录卡片 -->
+            <div class="login-card">
+                <!-- 品牌区域 -->
+                <div class="brand-section">
+                    <!-- Logo（三款产品统一使用白色 SVG Logo） -->
+                    <div class="brand-logo">
+                        <img src="logo011.svg" alt="Labway" class="brand-logo-img"
+                            @error="function(e){ e.target.style.display='none'; }">
+                    </div>
+
+                    <!-- 系统名称 -->
+                    <div class="brand-title">{{ product.name }}</div>
+                    <div class="brand-code">{{ product.code }}</div>
+                </div>
+
+                <!-- 登录表单 -->
+                <div class="login-form">
+                    <!-- 用户名 -->
+                    <div class="form-group">
+                        <div class="form-input-wrapper">
+                            <i class="ph ph-user form-icon"></i>
+                            <input id="login-username" class="form-input" type="text" v-model="username"
+                                placeholder="请输入用户名" @input="clearError" @keyup="handleKeyup" autocomplete="username">
+                        </div>
+                    </div>
+
+                    <!-- 密码 -->
+                    <div class="form-group">
+                        <div class="form-input-wrapper">
+                            <i class="ph ph-lock form-icon"></i>
+                            <input class="form-input" :type="passwordType" v-model="password" placeholder="请输入密码"
+                                @input="clearError" @keyup="handleKeyup" autocomplete="current-password">
+                            <span class="password-toggle" @click="togglePassword">
+                                <i class="ph" :class="showPassword ? 'ph-eye-slash' : 'ph-eye'"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 角色选择（LBIA / LRIS） -->
+                    <div class="form-group" v-if="product.showRoleSelect">
+                        <div class="form-input-wrapper">
+                            <i class="ph ph-identification-badge form-icon"></i>
+                            <select class="form-input form-select" v-model="selectedRole" @change="clearError">
+                                <option value="" disabled>请选择角色</option>
+                                <option v-for="role in product.roleOptions" :key="role.value" :value="role.value">
+                                    {{ role.label }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 验证码（LRIS） -->
+                    <div class="form-group" v-if="product.showCaptcha">
+                        <div class="captcha-row">
+                            <div class="form-input-wrapper captcha-input-wrapper">
+                                <i class="ph ph-shield-check form-icon"></i>
+                                <input class="form-input captcha-input" type="text" v-model="captcha"
+                                    placeholder="请输入验证码" @input="clearError" @keyup="handleKeyup" autocomplete="off">
+                            </div>
+                            <div class="captcha-img" @click="refreshCaptcha" title="点击刷新验证码">
+                                <canvas id="captchaCanvas" width="120" height="40"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 记住密码 / 免费注册（LRIS） -->
+                    <div class="form-extra" v-if="product.showRememberMe || product.showRegister">
+                        <label class="remember-me" v-if="product.showRememberMe">
+                            <input type="checkbox" v-model="rememberMe">
+                            <span class="checkmark"></span>
+                            <span>记住密码</span>
+                        </label>
+                        <a class="register-link" v-if="product.showRegister" @click.prevent="handleRegister">
+                            免费注册
+                        </a>
+                    </div>
+
+                    <!-- 错误提示 -->
+                    <div class="login-error" v-if="errorMessage">
+                        <i class="ph ph-warning-circle"></i>
+                        <span>{{ errorMessage }}</span>
+                    </div>
+
+                    <!-- 登录按钮 -->
+                    <button class="login-btn" :class="{ loading: loading }" @click="handleLogin">
+                        <div class="spinner" v-if="loading"></div>
+                        <span v-else>登录</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 底部版权 -->
+            <div class="login-footer">
+                <p>{{ copyrightText }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据文件 -->
+    <script src="login_v1.data.js"></script>
+    <!-- 逻辑文件 -->
+    <script src="login_v1.js"></script>
+</body>
+
+</html>

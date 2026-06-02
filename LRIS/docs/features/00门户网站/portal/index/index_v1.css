@@ -1,0 +1,581 @@
+/* ========== 首页样式 ========== */
+.page-index {
+    padding-top: 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========== Hero Banner ========== */
+.hero-section {
+    position: relative;
+    width: 100%;
+    height: 580px;
+    overflow: visible;
+}
+
+.hero-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.hero-slide.active {
+    opacity: 1;
+    z-index: 1;
+}
+
+.hero-slide-content {
+    text-align: center;
+    max-width: 800px;
+    background-color: rgba(0, 0, 0, 0.35);
+    border-radius: 16px;
+    padding: 40px;
+}
+
+.hero-slide-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 40px;
+    color: #ffffff;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.hero-slide-subtitle {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.8;
+    margin-bottom: 32px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero-slide-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 32px;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    color: #ffffff;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.hero-slide-btn:hover {
+    background-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+/* Banner 指示点 */
+.hero-dots {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 2;
+}
+
+.hero-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.hero-dot.active {
+    background-color: #ffffff;
+    transform: scale(1.2);
+}
+
+/* ========== 全局检索框 ========== */
+.search-bar-overlay {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 100%;
+    max-width: 1120px;
+    padding: 0 40px;
+}
+
+.search-bar-box {
+    display: flex;
+    align-items: center;
+    border: 2px solid #e5e5e5;
+    border-radius: 24px;
+    overflow: hidden;
+    background-color: #ffffff;
+    box-shadow: 0 4px 20px rgba(85, 85, 85, 0.15);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.search-bar-box:focus-within {
+    border-color: #555555;
+    box-shadow: 0 4px 24px rgba(85, 85, 85, 0.25);
+}
+
+.search-bar-icon {
+    font-size: 20px;
+    color: #909399;
+    margin-left: 20px;
+    flex-shrink: 0;
+}
+
+.search-bar-input {
+    flex: 1;
+    height: 48px;
+    border: none;
+    outline: none;
+    padding: 0 12px;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 14px;
+    color: #303133;
+    background: transparent;
+}
+
+.search-bar-input::placeholder {
+    color: #b3b3b3;
+}
+
+.search-bar-btn {
+    flex-shrink: 0;
+    height: 48px;
+    padding: 0 32px;
+    background-color: #555555;
+    color: #ffffff;
+    border: none;
+    border-radius: 0 22px 22px 0;
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.search-bar-btn:hover {
+    background-color: #3a3a3a;
+}
+
+/* ========== 通用内容区块 ========== */
+.index-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 40px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.section-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 22px;
+    color: #303133;
+    position: relative;
+    padding-left: 14px;
+}
+
+.section-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 22px;
+    background-color: #555555;
+    border-radius: 2px;
+}
+
+.section-more {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+    color: #909399;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.2s ease;
+}
+
+.section-more:hover {
+    color: #3a3a3a;
+}
+
+/* ========== 通知 + 年鉴 一行两列 ========== */
+.dual-section {
+    display: flex;
+    gap: 24px;
+    padding-top: 72px;
+}
+
+.dual-col {
+    flex: 1;
+    min-width: 0;
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* ========== 通知公告 ========== */
+.notice-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.notice-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f5f5f5;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.notice-item:last-child {
+    border-bottom: none;
+}
+
+.notice-item:hover {
+    background-color: #fafafa;
+}
+
+.notice-tag {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    background-color: rgba(85, 85, 85, 0.08);
+    color: #555555;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 12px;
+    border-radius: 4px;
+}
+
+.notice-title {
+    flex: 1;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 14px;
+    color: #303133;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notice-date {
+    flex-shrink: 0;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 12px;
+    color: #909399;
+}
+
+/* ========== 科技年鉴 ========== */
+.annual-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stat-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.stat-icon {
+    font-size: 22px;
+    color: #555555;
+}
+
+.stat-value {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 24px;
+    color: #303133;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.stat-unit {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 12px;
+    color: #909399;
+    margin-left: 2px;
+}
+
+.stat-label {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 18px;
+    color: #909399;
+}
+
+/* ========== 前沿 + 新闻 一行两列 ========== */
+.dual-content {
+    display: flex;
+    gap: 24px;
+}
+
+.dual-content .dual-col {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========== 研究前沿 ========== */
+.frontier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.frontier-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 148px;
+    cursor: pointer;
+}
+
+.frontier-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.frontier-image {
+    width: 200px;
+    min-height: 140px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.frontier-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.frontier-card:hover .frontier-image img {
+    transform: scale(1.05);
+}
+
+.frontier-info {
+    flex: 1;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.frontier-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background-color: rgba(85, 85, 85, 0.08);
+    color: #555555;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 12px;
+    border-radius: 4px;
+    width: fit-content;
+    margin-bottom: 8px;
+}
+
+.frontier-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 15px;
+    color: #303133;
+    margin-bottom: 6px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.frontier-summary {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+    color: #909399;
+    line-height: 1.6;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.frontier-date {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 12px;
+    color: #b3b3b3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ========== 新闻动态 ========== */
+.news-section {
+    background-color: #fafafa;
+}
+
+.news-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.news-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 148px;
+}
+
+.news-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.news-image {
+    width: 200px;
+    min-height: 140px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.news-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.news-card:hover .news-image img {
+    transform: scale(1.05);
+}
+
+.news-body {
+    flex: 1;
+    padding: 16px 20px;
+}
+
+.news-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 15px;
+    color: #303133;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.news-summary {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+    color: #909399;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.news-date {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 12px;
+    color: #b3b3b3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 1024px) {
+    .frontier-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        height: 360px;
+    }
+
+    .hero-slide-title {
+        font-size: 28px;
+    }
+
+    .dual-section {
+        flex-direction: column;
+    }
+
+    .dual-content {
+        flex-direction: column;
+    }
+
+    .frontier-card {
+        flex-direction: column;
+    }
+
+    .frontier-image {
+        width: 100%;
+        min-height: 160px;
+    }
+
+    .news-card {
+        flex-direction: column;
+    }
+
+    .news-image {
+        width: 100%;
+        min-height: 160px;
+    }
+}

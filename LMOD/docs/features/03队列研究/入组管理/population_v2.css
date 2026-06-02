@@ -1,0 +1,964 @@
+/* ===== CSS Variables ===== */
+:root {
+    --life-red: rgb(197, 40, 92);
+    --life-red-90: rgba(197, 40, 92, 0.9);
+    --life-red-10: rgba(197, 40, 92, 0.1);
+    --light-red: rgb(213, 133, 145);
+    --dark-gray: rgb(62, 58, 57);
+    --quality-gray: rgb(179, 179, 179);
+    --quality-light-gray: rgb(229, 229, 229);
+}
+
+/* ===== 顶部导航 ===== */
+.app-header {
+    height: 52px;
+    background: var(--dark-gray);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    color: white;
+}
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'HarmonyOS Sans SC Medium', sans-serif;
+}
+
+.app-logo span {
+    color: var(--life-red);
+}
+
+/* ===== 页面头部渐变 ===== */
+.page-header-gradient {
+    background: linear-gradient(135deg, #3e3a39 0%, #3d4a5b 50%, #1e293b 100%);
+    color: white;
+}
+
+/* ===== 渐变叠底统计卡片 ===== */
+.stat-card-gradient {
+    padding: 16px;
+    border-radius: 8px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    opacity: 0.12;
+    background: white;
+}
+
+.stat-card-gradient .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    position: relative;
+}
+
+.stat-card-gradient .stat-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 4px;
+    position: relative;
+}
+
+.stat-card-gradient.red {
+    background: linear-gradient(135deg, #c5285c, #e84670);
+}
+
+.stat-card-gradient.dark {
+    background: linear-gradient(135deg, #3e3a39, #3d4a5b);
+}
+
+.stat-card-gradient.steel {
+    background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.stat-card-gradient.light-red {
+    background: linear-gradient(135deg, #d58591, #c5285c);
+}
+
+.stat-card-gradient.warm {
+    background: linear-gradient(135deg, #b35a6e, #d58591);
+}
+
+/* ===== 患者状态标签 ===== */
+.patient-status {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.patient-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* ===== 分组树 ===== */
+.group-tree-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.group-tree-node {
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.group-tree-node:hover {
+    background: #f9fafb;
+}
+
+.group-tree-node.active {
+    background: rgba(197, 40, 92, 0.06);
+    color: var(--life-red);
+    font-weight: 600;
+}
+
+.group-tree-node .group-count {
+    font-size: 12px;
+    color: #9ca3af;
+    background: #f3f4f6;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+.group-tree-node.active .group-count {
+    background: rgba(197, 40, 92, 0.1);
+    color: var(--life-red);
+}
+
+.group-indent {
+    padding-left: 20px;
+}
+
+.group-indent-deep {
+    padding-left: 40px;
+}
+
+/* ===== 分组类型标签 ===== */
+.group-type-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 500;
+    margin-left: 6px;
+    white-space: nowrap;
+}
+
+/* ===== 审核弹窗纳排匹配 ===== */
+.criteria-match-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 13px;
+}
+
+.criteria-match-row:last-child {
+    border-bottom: none;
+}
+
+.criteria-match-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.criteria-match-icon.pass {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.criteria-match-icon.fail {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+/* ===== 批量操作栏 ===== */
+.batch-toolbar {
+    background: rgba(197, 40, 92, 0.04);
+    border: 1px solid rgba(197, 40, 92, 0.15);
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+/* ===== 弹窗样式 ===== */
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-content.modal-lg {
+    width: 760px;
+}
+
+.modal-content.modal-xl {
+    width: 900px;
+}
+
+.modal-header {
+    padding: 16px 24px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-header.red {
+    background: linear-gradient(135deg, #c5285c, #e84670);
+}
+
+.modal-header.dark {
+    background: linear-gradient(135deg, #3e3a39, #3d4a5b);
+}
+
+.modal-header.steel {
+    background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.modal-body {
+    background: white;
+    padding: 24px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    background: white;
+    padding: 16px 24px;
+    border-top: 1px solid #f5f5f5;
+}
+
+/* ===== V2 新增：分组方式选择卡片 ===== */
+.group-mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 8px 0;
+}
+
+.group-mode-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.group-mode-card:hover {
+    border-color: var(--life-red);
+    box-shadow: 0 4px 16px rgba(197, 40, 92, 0.12);
+    transform: translateY(-2px);
+}
+
+.group-mode-card.selected {
+    border-color: var(--life-red);
+    background: rgba(197, 40, 92, 0.03);
+}
+
+.group-mode-card .mode-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    font-size: 26px;
+}
+
+.group-mode-card .mode-icon.custom {
+    background: linear-gradient(135deg, #ecfdf3, #d1fae5);
+    color: #027a48;
+}
+
+.group-mode-card .mode-icon.auto {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    color: #175cd3;
+}
+
+.group-mode-card .mode-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 8px;
+}
+
+.group-mode-card .mode-desc {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+/* ===== V2 新增：步骤条 ===== */
+.wizard-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 28px;
+    padding: 0 40px;
+}
+
+.wizard-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wizard-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    background: #e5e7eb;
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+.wizard-step.active .wizard-step-num {
+    background: var(--life-red);
+    color: white;
+}
+
+.wizard-step.done .wizard-step-num {
+    background: #027a48;
+    color: white;
+}
+
+.wizard-step-label {
+    font-size: 13px;
+    color: #9ca3af;
+    font-weight: 500;
+}
+
+.wizard-step.active .wizard-step-label {
+    color: #1f2937;
+    font-weight: 600;
+}
+
+.wizard-step.done .wizard-step-label {
+    color: #027a48;
+}
+
+.wizard-step-line {
+    width: 60px;
+    height: 2px;
+    background: #e5e7eb;
+    margin: 0 12px;
+}
+
+.wizard-step-line.done {
+    background: #027a48;
+}
+
+/* ===== V2 新增：自定义分组表单 ===== */
+.group-form-section {
+    margin-bottom: 20px;
+}
+
+.group-form-section .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.group-form-section .form-label .required {
+    color: #ef4444;
+    margin-left: 2px;
+}
+
+.group-form-section .form-hint {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 4px;
+}
+
+/* ===== V2 新增：患者选择列表（Step 2） ===== */
+.patient-pick-list {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.patient-pick-header {
+    display: grid;
+    grid-template-columns: 40px 130px 80px 60px 60px 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.patient-pick-row {
+    display: grid;
+    grid-template-columns: 40px 130px 80px 60px 60px 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 13px;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.patient-pick-row:hover {
+    background: #fafafa;
+}
+
+.patient-pick-row.selected {
+    background: rgba(197, 40, 92, 0.04);
+}
+
+.selected-count-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(197, 40, 92, 0.06);
+    border-top: 1px solid rgba(197, 40, 92, 0.15);
+    font-size: 13px;
+    color: var(--life-red);
+    font-weight: 500;
+}
+
+/* ===== V2 新增：自动分组预览 ===== */
+.auto-group-preview {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.auto-group-preview-header {
+    padding: 10px 16px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.auto-group-preview-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f3f4f6;
+    transition: background 0.1s;
+}
+
+.auto-group-preview-item:last-child {
+    border-bottom: none;
+}
+
+.auto-group-preview-item:hover {
+    background: #fafafa;
+}
+
+.auto-group-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.auto-group-color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.auto-group-count {
+    font-size: 13px;
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 2px 10px;
+    border-radius: 12px;
+}
+
+/* ===== V2 新增：年龄区间配置 ===== */
+.age-bin-config {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+    background: #fafafa;
+    margin-top: 8px;
+}
+
+.age-bin-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.age-bin-row:last-child {
+    margin-bottom: 0;
+}
+
+.age-bin-row .bin-label {
+    font-size: 13px;
+    color: #374151;
+    width: 80px;
+    flex-shrink: 0;
+}
+
+.age-bin-row .bin-separator {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.add-bin-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--life-red);
+    cursor: pointer;
+    margin-top: 10px;
+    padding: 4px 0;
+}
+
+.add-bin-btn:hover {
+    text-decoration: underline;
+}
+
+/* ===== V2 新增：分布对比面板 ===== */
+.distribution-panel {
+    margin-top: 32px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.distribution-panel-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.distribution-panel-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.distribution-panel-title i {
+    color: var(--life-red);
+}
+
+/* ===== V2 新增：分布控制栏 ===== */
+.distribution-controls {
+    padding: 16px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #fafbfc;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.control-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.control-label {
+    font-size: 13px;
+    color: #6b7280;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.chart-type-tabs {
+    display: flex;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.chart-type-tab {
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-right: 1px solid #d1d5db;
+    white-space: nowrap;
+}
+
+.chart-type-tab:last-child {
+    border-right: none;
+}
+
+.chart-type-tab:hover {
+    background: #f3f4f6;
+}
+
+.chart-type-tab.active {
+    background: var(--life-red);
+    color: white;
+}
+
+/* ===== V2 新增：图表对比区域 ===== */
+.distribution-charts {
+    padding: 24px;
+}
+
+.chart-comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.chart-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.chart-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.chart-card-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chart-card-header.group-a {
+    background: linear-gradient(135deg, rgba(197, 40, 92, 0.08), rgba(232, 70, 112, 0.04));
+    border-bottom: 2px solid rgba(197, 40, 92, 0.3);
+}
+
+.chart-card-header.group-b {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.08), rgba(51, 65, 85, 0.04));
+    border-bottom: 2px solid rgba(30, 41, 59, 0.3);
+}
+
+.chart-card-group-name {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chart-card-group-name.group-a {
+    color: #c5285c;
+}
+
+.chart-card-group-name.group-b {
+    color: #1e293b;
+}
+
+.chart-card-group-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 500;
+}
+
+.chart-card-group-badge.group-a {
+    background: rgba(197, 40, 92, 0.1);
+    color: #c5285c;
+}
+
+.chart-card-group-badge.group-b {
+    background: rgba(30, 41, 59, 0.1);
+    color: #1e293b;
+}
+
+.chart-card-count {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.chart-container {
+    width: 100%;
+    height: 320px;
+    padding: 16px;
+}
+
+/* ===== V2 新增：统计摘要 ===== */
+.stats-summary {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.stats-summary-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.stats-summary-title i {
+    color: var(--life-red);
+}
+
+.stats-summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.stats-group-card {
+    border-radius: 6px;
+    padding: 14px 16px;
+    background: #fafbfc;
+}
+
+.stats-group-card.group-a {
+    border-left: 3px solid #c5285c;
+}
+
+.stats-group-card.group-b {
+    border-left: 3px solid #1e293b;
+}
+
+.stats-group-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.stats-group-card-title.group-a {
+    color: #c5285c;
+}
+
+.stats-group-card-title.group-b {
+    color: #1e293b;
+}
+
+.stats-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+}
+
+.stats-metric-item {
+    text-align: center;
+}
+
+.stats-metric-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.stats-metric-label {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+/* ===== V2 新增：排除患者面板 ===== */
+.exclude-patients-trigger {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #6b7280;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+    white-space: nowrap;
+}
+
+.exclude-patients-trigger:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+}
+
+.exclude-patients-trigger.has-excluded {
+    border-color: #f59e0b;
+    color: #b45309;
+    background: #fffbeb;
+}
+
+.exclude-panel {
+    margin-top: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.exclude-panel-header {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    font-size: 12px;
+    font-weight: 600;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.exclude-panel-list {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.exclude-patient-row {
+    display: grid;
+    grid-template-columns: 36px 120px 70px 50px 80px 1fr;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 12px;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.exclude-patient-row:hover {
+    background: #fafafa;
+}
+
+.exclude-patient-row.excluded {
+    background: #fffbeb;
+}
+
+.exclude-patient-row.excluded .exclude-patient-info {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.exclude-patient-info {
+    color: #374151;
+}
+
+.exclude-status-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* ===== V2 新增：空状态 ===== */
+.distribution-empty {
+    padding: 60px 24px;
+    text-align: center;
+    color: #9ca3af;
+}
+
+.distribution-empty i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+}
+
+.distribution-empty p {
+    font-size: 14px;
+}
+
+/* ===== ElementUI 组件圆角覆盖 ===== */
+.el-button {
+    border-radius: 8px !important;
+}
+
+.el-input__inner,
+.el-select .el-input__inner {
+    border-radius: 8px !important;
+}
+
+.el-input--small .el-input__inner {
+    border-radius: 8px !important;
+}
+
+.el-input--mini .el-input__inner {
+    border-radius: 8px !important;
+}
+
+/* ===== ElementUI Tabs 风格覆盖 ===== */
+.el-tabs__item.is-active {
+    color: var(--life-red) !important;
+}
+
+.el-tabs__active-bar {
+    background-color: var(--life-red) !important;
+}
+
+/* ===== 工具类 ===== */
+.w-full {
+    width: 100%;
+}

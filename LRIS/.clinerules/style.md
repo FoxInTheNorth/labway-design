@@ -1,0 +1,26 @@
+- 所有UI必须用 UnoCSS，禁止内联style
+- 所有交互组件必须用 ElementUI 框架
+- 所有 icon 必须使用 Phosphoricons
+- 标准色及色阶：
+    - 生命红 RGB(197,40,92)，可以按需选择90%到10%动态调整
+    - 浅红 RGB(213,133,145)
+    - 深空灰 RGB(62,58,57)
+- 辅助色及色阶:
+    - 品质灰 RGB(179,179,179)
+    - 品质浅灰 RGB(229,229,229)
+- 字体:
+    - 英文文字体为：HarmonyOS Sans SC Mediu
+    - 中文字体为：HarmonyOS Sans SC Bold
+- 辅助图：由基因链的双螺旋结构。
+- 间距、字号的标准数值（待补充）
+- 执行复杂文件修改前，必须先用 1-2 句话总结意图
+- 当用户上传图片时，自动识别 UI 布局并输出为结构化描述
+- 写完HTML后必须自动格式化
+- 按钮、搜索、下拉选择组件要求：圆角8px
+- 弹窗要求：
+    - 上部 .modal-header：白色文字，padding 16px 24px，无固定高度，三种渐变背景变体->.red（#c5285c→#e84670）、.dark（#3e3a39→#3d4a5b）、.steel（#1e293b→#334155）
+    - 中部 .modal-body：白色背景，padding 24px，flex:1 自适应高度，overflow-y: auto，无圆角
+    - 下部 .modal-footer：白色背景，padding 16px 24px，上边框 1px solid #f5f5f5，无固定高度，无圆角
+    - 整体容器：.modal-content：白色背景，圆角 12px，最大高度 85vh，flex 纵向布局
+
+

@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway LMOD - 临床科研科研协作系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f4f7f9;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: #334155;
+        }
+
+        .text-primary {
+            color: #2d3a4b;
+        }
+
+        .bg-primary {
+            background-color: #2d3a4b;
+        }
+
+        .border-accent {
+            border-color: #e11d48;
+        }
+
+        .text-accent {
+            color: #e11d48;
+        }
+
+        /* 鱼骨图 CSS 增强 - 简化版水平时间线 */
+        .fishbone-wrapper {
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .main-axis {
+            height: 3px;
+            background: linear-gradient(to right, #e2e8f0, #cbd5e1, #e2e8f0);
+            width: 100%;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            border-radius: 2px;
+        }
+
+        .timeline-node {
+            position: relative;
+            width: 180px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timeline-content {
+            width: 170px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            font-size: 11px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .timeline-content:hover {
+            border-color: #e11d48;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .timeline-content.active {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .timeline-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        #timeline-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        #timeline-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 样本列表样式 */
+        .sample-item {
+            transition: all 0.2s;
+        }
+
+        .sample-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .sample-item.active {
+            background-color: #eff6ff;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .sample-filter.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .sample-filter:hover:not(.active) {
+            background-color: #e2e8f0;
+        }
+
+        /* 数据模块卡片 */
+        .data-module-card {
+            transition: all 0.2s;
+        }
+
+        .data-module-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* 标签颜色 */
+        .tag-tissue {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        .tag-liquid {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border-color: #93c5fd;
+        }
+
+        .tag-pathology {
+            background-color: #fce7f3;
+            color: #9d174d;
+            border-color: #f9a8d4;
+        }
+
+        /* 树形结构样式 */
+        .tree-branch {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+        }
+
+        .tree-node {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .tree-node:hover {
+            background-color: #f8fafc;
+        }
+
+        .tree-level-1 {
+            background: linear-gradient(to right, #f8fafc, white);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .tree-level-2 {
+            padding: 6px 16px 6px 32px;
+            font-size: 12px;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+        .tree-icon {
+            width: 20px;
+            display: flex;
+            justify-content: center;
+            color: #94a3b8;
+            margin-right: 8px;
+        }
+
+        .tree-icon-folder {
+            margin-right: 8px;
+        }
+
+        .tree-icon-leaf {
+            margin-right: 8px;
+        }
+
+        .tree-tags {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .tree-children {
+            background-color: #fafbfc;
+        }
+
+        .tree-content {
+            padding: 8px 16px 12px 32px;
+        }
+
+        .tree-indent {
+            display: inline-block;
+            width: 24px;
+        }
+
+        /* 存储坐标箭头样式 */
+        .storage-arrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'Courier New', monospace;
+            color: #64748b;
+        }
+
+        .storage-arrow span {
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .storage-arrow .arrow {
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        /* 样本网格布局 */
+        .samples-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .samples-grid .tree-branch {
+            margin-bottom: 0;
+        }
+
+        /* 树形层级线样式 */
+        .hierarchy-tree {
+            position: relative;
+            padding-left: 0;
+        }
+
+        .hierarchy-item {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .hierarchy-item::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #e2e8f0;
+        }
+
+        .hierarchy-item::after {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 12px;
+            width: 10px;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .hierarchy-item:last-child::before {
+            bottom: 50%;
+        }
+
+        .hierarchy-item:last-child::after {
+            bottom: calc(50% - 1px);
+            height: 50%;
+            background: transparent;
+        }
+
+        .hierarchy-dot {
+            position: absolute;
+            left: 2px;
+            top: 10px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            border: 2px solid;
+            background: white;
+        }
+
+        .hierarchy-title {
+            position: relative;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            padding-left: 4px;
+        }
+
+        .hierarchy-content {
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .hierarchy-sub {
+            position: relative;
+            padding-left: 16px;
+            margin-top: 8px;
+        }
+
+        .hierarchy-sub::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #e2e8f0;
+        }
+
+        .hierarchy-sub::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 8px;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .hierarchy-sub-title {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .hierarchy-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3px 6px;
+            background: white;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+    </style>
+</head>
+
+<body class="pb-10">
+
+    <header class="bg-[#2d3a4b] text-white px-8 py-3 flex justify-between items-center sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center space-x-10">
+            <div class="text-xl font-bold"><span style="color: rgb(197, 40, 92);">Labway</span> LMOD</div>
+            <nav class="flex space-x-6 text-sm text-gray-300">
+                <a href="#" class="text-white border-b-2 border-rose-500 pb-1">科研看板</a>
+                <a href="#" class="hover:text-white transition">数据集管理</a>
+                <a href="#" class="hover:text-white transition">系统配置</a>
+            </nav>
+        </div>
+        <div class="flex items-center space-x-3">
+            <i class="fa-regular fa-circle-question text-lg opacity-70"></i>
+            <div class="h-8 w-[1px] bg-gray-600 mx-2"></div>
+            <span class="text-sm">临床科研中心</span>
+            <div class="w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center text-xs font-bold">AD</div>
+        </div>
+    </header>
+
+    <main class="max-w-[1500px] mx-auto p-6 space-y-6">
+
+        <section class="bg-white rounded shadow-sm p-5 flex items-center justify-between border-l-4 border-rose-500">
+            <div class="flex items-center space-x-6">
+                <div class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                    <i class="fa-solid fa-user text-2xl"></i>
+                </div>
+                <div class="grid grid-cols-5 gap-x-10 gap-y-1">
+                    <div><span class="text-xs text-gray-400 block">病案号</span><span
+                            class="font-bold text-slate-700 text-base">498831</span></div>
+                    <div><span class="text-xs text-gray-400 block">性别</span><span
+                            class="font-bold text-slate-700 text-base">女</span></div>
+                    <div><span class="text-xs text-gray-400 block">出生日期</span><span
+                            class="font-bold text-slate-700 text-base">1971-03-15</span></div>
+                    <div><span class="text-xs text-gray-400 block">生存状态</span><span
+                            class="text-emerald-600 font-bold text-base">生存 (随访中)</span></div>
+                    <div><span class="text-xs text-gray-400 block">标签分类</span><span
+                            class="bg-rose-50 text-rose-600 border border-rose-200 px-2 py-0.5 rounded text-[11px] font-bold">肺癌专病队列</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex space-x-2">
+                <button class="px-3 py-1.5 border rounded text-xs hover:bg-gray-50"><i
+                        class="fa-regular fa-star mr-1"></i> 收藏</button>
+                <button
+                    class="px-3 py-1.5 bg-rose-500 text-white rounded text-xs hover:bg-rose-600 shadow-sm">导出报告</button>
+            </div>
+        </section>
+
+        <section class="bg-white rounded shadow-sm p-4 relative">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center"><i class="fa-solid fa-timeline mr-2"
+                        style="color: rgb(197, 40, 92);"></i> 患者诊疗路径</h3>
+                <div class="flex space-x-2">
+                    <button onclick="scrollTimeline(-250)"
+                        class="w-8 h-8 border rounded-full flex items-center justify-center hover:bg-gray-50"><i
+                            class="fa-solid fa-arrow-left text-xs"></i></button>
+                    <button onclick="scrollTimeline(250)"
+                        class="w-8 h-8 border rounded-full flex items-center justify-center hover:bg-gray-50"><i
+                            class="fa-solid fa-arrow-right text-xs"></i></button>
+                </div>
+            </div>
+
+            <div id="timeline-scroll" class="overflow-x-auto no-scrollbar scroll-smooth">
+                <div class="fishbone-wrapper flex items-center px-10">
+                    <div class="main-axis"></div>
+
+                    <!-- 门诊1 -->
+                    <div class="timeline-node">
+                        <div class="timeline-content text-center">
+                            <p class="font-bold text-gray-800 text-xs mb-1">门诊（呼吸内科）</p>
+                            <p class="text-[9px] text-gray-400 mb-1">2021/4/6</p>
+                            <div class="timeline-tags justify-center">
+                                <span class="text-[7px] px-1 py-0.5 rounded bg-gray-100 text-gray-500">初诊</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 放射科 -->
+                    <div class="timeline-node">
+                        <div class="timeline-content text-center">
+                            <p class="font-bold text-gray-800 text-xs mb-1">放射科</p>
+                            <p class="text-[9px] text-gray-400 mb-1">2021/4/6</p>
+                            <div class="timeline-tags justify-center">
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100">CT影像</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 检验科 -->
+                    <div class="timeline-node">
+                        <div class="timeline-content text-center">
+                            <p class="font-bold text-gray-800 text-xs mb-1">检验科</p>
+                            <p class="text-[9px] text-gray-400 mb-1">2021/4/6</p>
+                            <div class="timeline-tags justify-center">
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100">WGS</span>
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-purple-50 text-purple-600 border border-purple-100">ctDNA</span>
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-blue-50 text-blue-500 border border-blue-200">J20190208738</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 门诊2 -->
+                    <div class="timeline-node">
+                        <div class="timeline-content text-center">
+                            <p class="font-bold text-gray-800 text-xs mb-1">门诊（呼吸内科）</p>
+                            <p class="text-[9px] text-gray-400 mb-1">2021/4/6</p>
+                            <div class="timeline-tags justify-center">
+                                <span class="text-[7px] px-1 py-0.5 rounded bg-gray-100 text-gray-500">复诊</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 介入科 -->
+                    <div class="timeline-node">
+                        <div class="timeline-content text-center">
+                            <p class="font-bold text-gray-800 text-xs mb-1">介入科</p>
+                            <p class="text-[9px] text-gray-400 mb-1">2021/4/10</p>
+                            <div class="timeline-tags justify-center">
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-amber-50 text-amber-600 border border-amber-100">穿刺活检</span>
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-amber-50 text-amber-500 border border-amber-200">S20190208823</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 病理科 -->
+                    <div class="timeline-node">
+                        <div class="timeline-content text-center active">
+                            <p class="font-bold text-emerald-700 text-xs mb-1">病理科</p>
+                            <p class="text-[9px] text-emerald-600 mb-1">2021/4/11</p>
+                            <div class="timeline-tags justify-center">
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-pink-50 text-pink-600 border border-pink-100">HE</span>
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-pink-50 text-pink-600 border border-pink-100">IHC</span>
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-pink-50 text-pink-600 border border-pink-100">PD-L1</span>
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-pink-50 text-pink-600 border border-pink-100">ALK</span>
+                                <span
+                                    class="text-[7px] px-1 py-0.5 rounded bg-pink-100 text-pink-600 border border-pink-200">P20190483</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 临床信息汇总（保留在诊疗路径和样本列表之间） -->
+        <section class="bg-white rounded shadow-sm overflow-hidden">
+            <div class="bg-gray-50 px-5 py-3 border-b flex items-center">
+                <i class="fa-solid fa-file-medical mr-2" style="color: rgb(197, 40, 92);"></i>
+                <h3 class="font-bold text-sm">临床信息汇总</h3>
+            </div>
+            <div class="p-5 grid grid-cols-4 gap-x-6 gap-y-4 text-sm">
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">所属数据集</span>
+                    <span class="text-xs font-medium">泛癌基因组-转录组-蛋白组联合数据集</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">疾病分类</span><span class="text-xs font-medium">恶性肿瘤</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">肿瘤分类</span><span class="text-xs font-medium">肺癌</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">生存状态</span><span
+                        class="text-xs text-emerald-600 font-bold">生存</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">肿瘤等级</span><span
+                        class="text-xs text-rose-500 font-bold">G3</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">确诊年龄</span><span class="text-xs font-medium">53岁</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">原发灶</span><span class="text-xs font-medium">右肺肺癌</span>
+                </div>
+                <div class="flex justify-between border-b border-gray-100 pb-1">
+                    <span class="text-xs text-gray-400">分期</span><span class="text-xs text-blue-600 font-bold">II期
+                        (pTNM)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 样本网格布局（两列并排，竖线层级展示） -->
+        <div class="samples-grid">
+            <!-- 样本1：组织 - S20190208823 -->
+            <div class="tree-branch expanded">
+                <div class="tree-node tree-level-1 border-b border-amber-200">
+                    <i class="fa-solid fa-vial text-amber-500 mr-2"></i>
+                    <span class="font-bold text-amber-700">S20190208823</span>
+                    <span class="ml-2 text-xs text-gray-500">穿刺活检 / 淋巴结</span>
+                    <span class="ml-2 text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">完好</span>
+                </div>
+                <div class="p-4 hierarchy-tree text-xs">
+                    <!-- 样本信息 -->
+                    <div class="hierarchy-item">
+                        <div class="hierarchy-dot border-amber-400"></div>
+                        <div class="hierarchy-title text-amber-700">样本信息</div>
+                        <div class="hierarchy-content bg-amber-50/50 border border-amber-100">
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+                                <div><span class="text-gray-400">处理方式：</span><span class="text-slate-700">低温冷藏</span>
+                                </div>
+                                <div><span class="text-gray-400">样本来源：</span><span class="text-slate-700">呼吸内科</span>
+                                </div>
+                                <div><span class="text-gray-400">样本量：</span><span class="text-slate-700">8mm</span>
+                                </div>
+                                <div><span class="text-gray-400">采集日期：</span><span
+                                        class="text-slate-700">2019-02-08</span></div>
+                                <div class="col-span-2"><span class="text-gray-400">储存位置：</span>
+                                    <span class="storage-arrow"><span>冷库B</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>架08</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>盒09</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>G-21</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 组学数据 -->
+                    <div class="hierarchy-item">
+                        <div class="hierarchy-dot border-indigo-400"></div>
+                        <div class="hierarchy-title text-indigo-700">组学数据</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="hierarchy-content bg-indigo-50/50 border border-indigo-100">
+                                <div class="hierarchy-sub-title text-indigo-600">数据类型</div>
+                                <div class="hierarchy-sub">
+                                    <div class="flex justify-between text-[11px]"><span>Fastq</span><span
+                                            class="font-bold">1</span></div>
+                                    <div class="flex justify-between text-[11px]"><span>VCF</span><span
+                                            class="font-bold">1</span></div>
+                                    <div class="flex justify-between text-[11px]"><span>TSV</span><span
+                                            class="font-bold">1</span></div>
+                                </div>
+                            </div>
+                            <div class="hierarchy-content bg-purple-50/50 border border-purple-100">
+                                <div class="hierarchy-sub-title text-purple-600">实验技术</div>
+                                <div class="hierarchy-sub">
+                                    <div class="flex justify-between text-[11px]"><span>WGS</span><span
+                                            class="font-bold">1</span></div>
+                                    <div class="flex justify-between text-[11px]"><span>转录组</span><span
+                                            class="font-bold">1</span></div>
+                                    <div class="flex justify-between text-[11px]"><span>蛋白阵列</span><span
+                                            class="font-bold">1</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- VCF突变 -->
+                    <div class="hierarchy-item mb-0">
+                        <div class="hierarchy-dot border-rose-400"></div>
+                        <div class="hierarchy-title text-rose-700">VCF关键驱动突变</div>
+                        <div class="hierarchy-content bg-rose-50/50 border border-rose-100">
+                            <div class="hierarchy-sub">
+                                <div class="hierarchy-row mb-1">
+                                    <span class="font-bold text-rose-600">EGFR</span>
+                                    <span class="text-[10px]">p.E746_A750del</span>
+                                    <span class="font-mono text-[10px]">19.27%</span>
+                                    <span class="bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded text-[9px]">A级</span>
+                                </div>
+                                <div class="hierarchy-row">
+                                    <span class="font-bold text-rose-600">EGFR</span>
+                                    <span class="text-[10px]">p.L858R</span>
+                                    <span class="font-mono text-[10px]">1.02%</span>
+                                    <span class="bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded text-[9px]">A级</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 样本2：液体 - J20190208738 -->
+            <div class="tree-branch expanded">
+                <div class="tree-node tree-level-1 border-b border-blue-200">
+                    <i class="fa-solid fa-tint text-blue-500 mr-2"></i>
+                    <span class="font-bold text-blue-700">J20190208738</span>
+                    <span class="ml-2 text-xs text-gray-500">静脉采血 / 全血</span>
+                    <span class="ml-2 text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">完好</span>
+                </div>
+                <div class="p-4 hierarchy-tree text-xs">
+                    <!-- 样本信息 -->
+                    <div class="hierarchy-item">
+                        <div class="hierarchy-dot border-blue-400"></div>
+                        <div class="hierarchy-title text-blue-700">样本信息</div>
+                        <div class="hierarchy-content bg-blue-50/50 border border-blue-100">
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+                                <div><span class="text-gray-400">处理方式：</span><span class="text-slate-700">抗凝处理</span>
+                                </div>
+                                <div><span class="text-gray-400">样本来源：</span><span class="text-slate-700">检验科</span>
+                                </div>
+                                <div><span class="text-gray-400">样本量：</span><span class="text-slate-700">2.5ml</span>
+                                </div>
+                                <div><span class="text-gray-400">采集日期：</span><span
+                                        class="text-slate-700">2019-02-08</span></div>
+                                <div class="col-span-2"><span class="text-gray-400">储存位置：</span>
+                                    <span class="storage-arrow"><span>冷库C</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>架01</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>盒05</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>F-1</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 组学数据 -->
+                    <div class="hierarchy-item">
+                        <div class="hierarchy-dot border-indigo-400"></div>
+                        <div class="hierarchy-title text-indigo-700">组学数据</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="hierarchy-content bg-indigo-50/50 border border-indigo-100">
+                                <div class="hierarchy-sub-title text-indigo-600">数据类型</div>
+                                <div class="hierarchy-sub">
+                                    <div class="flex justify-between text-[11px]"><span>Fastq</span><span
+                                            class="font-bold">1</span></div>
+                                    <div class="flex justify-between text-[11px]"><span>VCF</span><span
+                                            class="font-bold">1</span></div>
+                                </div>
+                            </div>
+                            <div class="hierarchy-content bg-purple-50/50 border border-purple-100">
+                                <div class="hierarchy-sub-title text-purple-600">实验技术</div>
+                                <div class="hierarchy-sub">
+                                    <div class="flex justify-between text-[11px]"><span>WGS</span><span
+                                            class="font-bold">1</span></div>
+                                    <div class="flex justify-between text-[11px]"><span>ctDNA</span><span
+                                            class="font-bold">1</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- VCF突变 -->
+                    <div class="hierarchy-item mb-0">
+                        <div class="hierarchy-dot border-rose-400"></div>
+                        <div class="hierarchy-title text-rose-700">VCF关键驱动突变</div>
+                        <div class="hierarchy-content bg-rose-50/50 border border-rose-100">
+                            <div class="hierarchy-sub">
+                                <div class="hierarchy-row">
+                                    <span class="font-bold text-rose-600">TP53</span>
+                                    <span class="text-[10px]">p.R273H</span>
+                                    <span class="font-mono text-[10px]">15.3%</span>
+                                    <span class="bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded text-[9px]">B级</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 样本3：病理切片 - P20190483 -->
+            <div class="tree-branch expanded col-span-2">
+                <div class="tree-node tree-level-1 border-b border-pink-200">
+                    <i class="fa-solid fa-microscope text-pink-500 mr-2"></i>
+                    <span class="font-bold text-pink-700">P20190483</span>
+                    <span class="ml-2 text-xs text-gray-500">病理取材 / 石蜡切片</span>
+                    <span class="ml-2 text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">完好</span>
+                </div>
+                <div class="p-4 hierarchy-tree text-xs">
+                    <!-- 样本信息 -->
+                    <div class="hierarchy-item">
+                        <div class="hierarchy-dot border-pink-400"></div>
+                        <div class="hierarchy-title text-pink-700">样本信息</div>
+                        <div class="hierarchy-content bg-pink-50/50 border border-pink-100">
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+                                <div><span class="text-gray-400">处理方式：</span><span class="text-slate-700">石蜡包埋、切片</span>
+                                </div>
+                                <div><span class="text-gray-400">样本来源：</span><span class="text-slate-700">病理科</span>
+                                </div>
+                                <div><span class="text-gray-400">样本量：</span><span
+                                        class="text-slate-700">1.5×1.5×0.5cm</span></div>
+                                <div><span class="text-gray-400">采集日期：</span><span
+                                        class="text-slate-700">2019-04-08</span></div>
+                                <div class="col-span-2"><span class="text-gray-400">储存位置：</span>
+                                    <span class="storage-arrow"><span>B12</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>05</span><i
+                                            class="fa-solid fa-chevron-right arrow text-[8px] mx-0.5"></i><span>38</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 病理切片图像 -->
+                    <div class="hierarchy-item">
+                        <div class="hierarchy-dot border-pink-400"></div>
+                        <div class="hierarchy-title text-pink-700">病理切片图像</div>
+                        <div class="hierarchy-content bg-pink-100/50 border border-pink-200">
+                            <div class="flex gap-4">
+                                <div class="flex items-center gap-2 text-[11px]">
+                                    <i class="fa-solid fa-image text-pink-500"></i>
+                                    <span>HE染色切片</span>
+                                    <span class="bg-pink-200 text-pink-700 px-1.5 py-0.5 rounded text-[9px]">3张</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-[11px]">
+                                    <i class="fa-solid fa-flask text-pink-500"></i>
+                                    <span>免疫组化(IHC)</span>
+                                    <span class="bg-pink-200 text-pink-700 px-1.5 py-0.5 rounded text-[9px]">2张</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 分子病理检测 -->
+                    <div class="hierarchy-item mb-0">
+                        <div class="hierarchy-dot border-cyan-400"></div>
+                        <div class="hierarchy-title text-cyan-700">分子病理检测</div>
+                        <div class="hierarchy-content bg-cyan-50/50 border border-cyan-100">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="hierarchy-row">
+                                    <span>PD-L1 (22C3)</span>
+                                    <span class="font-bold text-emerald-600">TPS 60%</span>
+                                    <span class="text-gray-500 text-[10px]">阳性</span>
+                                </div>
+                                <div class="hierarchy-row">
+                                    <span>ALK</span>
+                                    <span class="font-bold text-gray-400">阴性</span>
+                                    <span class="text-gray-400 text-[10px]">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 就诊记录 -->
+        <!-- <div class="flex space-x-4">
+            <div class="w-64 bg-white rounded shadow-sm p-4 h-fit">
+                <div class="relative mb-4">
+                    <input type="text" placeholder="请输入搜索关键字"
+                        class="w-full border rounded px-3 py-1 text-xs outline-none focus:border-rose-500">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-2 text-gray-400"></i>
+                </div>
+                <ul class="space-y-1">
+                    <li class="sidebar-item-active px-2 py-2 rounded flex justify-between items-center cursor-pointer">
+                        <span><i class="fa-solid fa-folder-open mr-2"></i> 就诊</span>
+                        <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                    </li>
+                    <li class="pl-6 py-1 text-gray-500 hover:text-rose-500 cursor-pointer">核心症状与一般状况</li>
+                    <li class="pl-6 py-1 text-gray-500 hover:text-rose-500 cursor-pointer">发生时间与频率</li>
+                    <li class="px-2 py-2 flex justify-between items-center text-gray-600 cursor-pointer">
+                        <span><i class="fa-solid fa-folder mr-2 text-orange-300"></i> 检查</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </li>
+                    <li class="px-2 py-2 flex justify-between items-center text-gray-600 cursor-pointer">
+                        <span><i class="fa-solid fa-folder mr-2 text-orange-300"></i> 诊断</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="flex-1 bg-white rounded shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-rose-50 text-gray-600 border-b">
+                            <th class="p-3 border-r">病案号</th>
+                            <th class="p-3 border-r">身份证件号码</th>
+                            <th class="p-3 border-r">身份证件类别代码</th>
+                            <th class="p-3 border-r">就诊号</th>
+                            <th class="p-3 border-r">就诊时间</th>
+                            <th class="p-3">主诉</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="p-3">519258</td>
+                            <td class="p-3">519258</td>
+                            <td class="p-3">居民身份证</td>
+                            <td class="p-3 text-blue-500">519258123456</td>
+                            <td class="p-3">2020-07-07 07:27:00</td>
+                            <td class="p-3 text-xs">左肺癌术后6年余复发4年余。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div> -->
+    </main>
+
+    <script>
+        function scrollTimeline(distance) {
+            const container = document.getElementById('timeline-scroll');
+            container.scrollBy({ left: distance, behavior: 'smooth' });
+        }
+
+        // 树形结构展开/收起
+        function toggleTree(node) {
+            const branch = node.closest('.tree-branch');
+            const children = branch.querySelector('.tree-children');
+            const icon = node.querySelector('.fa-caret-right');
+
+            if (children) {
+                children.classList.toggle('hidden');
+                branch.classList.toggle('expanded');
+
+                if (children.classList.contains('hidden')) {
+                    icon.style.transform = 'rotate(0deg)';
+                } else {
+                    icon.style.transform = 'rotate(90deg)';
+                }
+            }
+        }
+
+        // 页面加载时默认展开第一层
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.tree-branch > .tree-children').forEach(function (children) {
+                children.classList.remove('hidden');
+            });
+            document.querySelectorAll('.tree-branch').forEach(function (branch) {
+                branch.classList.add('expanded');
+                const icon = branch.querySelector('.tree-level-1 .fa-caret-right');
+                if (icon) {
+                    icon.style.transform = 'rotate(90deg)';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

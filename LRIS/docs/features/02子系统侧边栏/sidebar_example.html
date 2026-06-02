@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>子系统侧边栏导航示例 - LRIS</title>
+    <!-- UnoCSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset@0.58.0/tailwind.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime@0.58.0"></script>
+    <!-- Phosphoricons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@latest"></script>
+    <link rel="stylesheet" href="sidebar_example.css">
+</head>
+
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="ph-bold ph-dna"></i>
+                    </div>
+                    <span class="logo-text">Labway</span>
+                    <span class="logo-sub">兰卫医学</span>
+                </div>
+                <h1 class="header-title">子系统侧边栏导航示例</h1>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="systems-grid">
+                <!-- Portal管理页 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>Portal管理页</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-house"></i>首页</a></li>
+                            <li><a href="#"><i class="ph-bold ph-gear-six"></i>系统管理</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 仪器共享系统 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>仪器共享管理</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-microscope"></i>仪器库</a></li>
+                            <li><a href="#"><i class="ph-bold ph-check-circle"></i>审批管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-calendar-check"></i>预约管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-clipboard-text"></i>使用记录</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 动物管理系统 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>实验室动物管理</h2>
+
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-grid-four"></i>笼位管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-paw-print"></i>动物管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-buildings"></i>设施管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-clipboard"></i>伦理审查</a></li>
+                            <li><a href="#"><i class="ph-bold ph-flask"></i>实验管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-bowl-food"></i>饲养管理</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 实验室物料管理系统 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>实验室物料管理</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-hand"></i>物料申领</a></li>
+                            <li><a href="#"><i class="ph-bold ph-seal-check"></i>验收入库</a></li>
+                            <li><a href="#"><i class="ph-bold ph-warning-circle"></i>报损</a></li>
+                            <li><a href="#"><i class="ph-bold ph-warehouse"></i>库存管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-arrow-line-right"></i>入库查询</a></li>
+                            <li><a href="#"><i class="ph-bold ph-arrow-line-left"></i>退库查询</a></li>
+                            <li><a href="#"><i class="ph-bold ph-package"></i>物料管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-biohazard"></i>危化品管理</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 物料管理系统 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>物料管理</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-house"></i>首页</a></li>
+                            <li><a href="#"><i class="ph-bold ph-database"></i>基础信息维护</a></li>
+                            <li><a href="#"><i class="ph-bold ph-package"></i>物料管理</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 研学平台学习端 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>研学平台-学习端</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-house"></i>首页</a></li>
+                            <li><a href="#"><i class="ph-bold ph-list-checks"></i>任务中心</a></li>
+                            <li><a href="#"><i class="ph-bold ph-user-circle"></i>个人中心</a></li>
+                            <li><a href="#"><i class="ph-bold ph-envelope"></i>个人消息</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 研学平台管理端 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>研学平台-管理端</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-book-open"></i>课程管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-chalkboard-teacher"></i>培训管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-pencil-line"></i>考试管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-chart-bar"></i>统计</a></li>
+                            <li><a href="#"><i class="ph-bold ph-file-text"></i>内容管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-megaphone"></i>消息资讯</a></li>
+                            <li><a href="#"><i class="ph-bold ph-palette"></i>个性化设置</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 科研项目管理系统 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>科研项目管理</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-folders"></i>项目管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-check-circle"></i>审批管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-book"></i>字典管理</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- 空间预约管理系统 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>空间预约管理</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-house"></i>首页</a></li>
+                            <li><a href="#"><i class="ph-bold ph-calendar-check"></i>预约管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-check-circle"></i>审批管理</a></li>
+                            <li><a href="#"><i class="ph-bold ph-users-three"></i>会议跟进</a></li>
+                            <li><a href="#"><i class="ph-bold ph-database"></i>基础数据维护</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <!-- GMP车间管理系统 -->
+                <div class="system-card">
+                    <div class="system-header">
+                        <h2>GMP车间管理</h2>
+                    </div>
+                    <nav class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#"><i class="ph-bold ph-monitor-play"></i>车间状态看板</a></li>
+                            <li><a href="#"><i class="ph-bold ph-database"></i>基础数据维护</a></li>
+                            <li><a href="#"><i class="ph-bold ph-bell-ringing"></i>告警记录</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- 颜色参考 -->
+            <div class="card color-reference-card">
+                <div class="card-header">
+                    <span class="card-title"><i class="ph-bold ph-palette"></i> 项目标准色参考</span>
+                </div>
+                <div class="card-body">
+                    <div class="color-grid">
+                        <div class="color-item">
+                            <div class="color-preview" style="background-color: var(--primary);"></div>
+                            <span class="color-label">生命红</span>
+                            <code class="color-code">RGB(197,40,92)</code>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-preview" style="background-color: var(--primary-light);"></div>
+                            <span class="color-label">浅红</span>
+                            <code class="color-code">RGB(213,133,145)</code>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-preview" style="background-color: var(--secondary);"></div>
+                            <span class="color-label">深空灰</span>
+                            <code class="color-code">RGB(62,58,57)</code>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-preview" style="background-color: var(--text-secondary);"></div>
+                            <span class="color-label">品质灰</span>
+                            <code class="color-code">RGB(179,179,179)</code>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-preview" style="background-color: var(--border);"></div>
+                            <span class="color-label">品质浅灰</span>
+                            <code class="color-code">RGB(229,229,229)</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+</body>
+
+</html>

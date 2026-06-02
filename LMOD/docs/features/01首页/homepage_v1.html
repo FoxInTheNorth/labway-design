@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway LMOD - 科研看板</title>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="homepage_v1.css">
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div id="app">
+        <!-- ===== 顶部导航 ===== -->
+        <header class="app-header">
+            <div class="flex items-center gap-10">
+                <div class="app-logo text-xl font-bold">
+                    <span>Labway</span> LMOD
+                </div>
+                <nav class="el-menu--horizontal border-0" style="background: transparent;">
+                    <span class="el-menu-item"
+                        style="color: white; cursor: pointer; border-bottom: 2px solid var(--life-red);">科研看板</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">数据集管理</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">科研队列</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">系统配置</span>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="notification-bell">
+                    <i class="ph ph-bell text-lg"></i>
+                    <span class="notification-dot"></span>
+                </div>
+                <i class="ph ph-circle-question text-lg opacity-70 cursor-pointer"></i>
+                <div class="w-px h-6 bg-gray-500"></div>
+                <span class="text-sm">临床科研中心</span>
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold cursor-pointer"
+                    style="background: var(--life-red); color: white;">AD</div>
+            </div>
+        </header>
+
+        <!-- ===== 主内容区 ===== -->
+        <div class="max-w-7xl mx-auto px-6 py-6">
+
+            <!-- ===== 操作栏：数据集选择 + 搜索 + 操作按钮 ===== -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <el-select v-model="currentDataset" placeholder="选择数据集" style="width: 360px;" size="small">
+                        <el-option v-for="ds in datasetOptions" :key="ds.value" :label="ds.label"
+                            :value="ds.value"></el-option>
+                    </el-select>
+                    <el-input v-model="searchKeyword" placeholder="输入姓名、病案号检索..." style="width: 260px;" clearable
+                        size="small" prefix-icon="el-icon-search"></el-input>
+                </div>
+                <div class="flex items-center gap-2">
+                    <el-button size="small" plain class="rounded-8px">
+                        <i class="ph ph-download-simple mr-1"></i> 导出报告
+                    </el-button>
+                    <el-button size="small" plain class="rounded-8px">
+                        <i class="ph ph-file-plus mr-1"></i> 新建数据集
+                    </el-button>
+                    <el-button size="small" type="primary" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);">
+                        <i class="ph ph-upload-simple mr-1"></i> 导入数据
+                    </el-button>
+                </div>
+            </div>
+
+            <!-- ===== 快捷操作入口 ===== -->
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="quick-action-card" v-for="action in quickActions" :key="action.label">
+                    <div class="quick-action-icon" :style="{ background: action.bgColor, color: action.color }">
+                        <i class="ph" :class="action.icon"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-gray-800 text-sm">{{ action.label }}</div>
+                        <div class="text-xs text-gray-500 mt-0.5">{{ action.desc }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== KPI 概览统计卡片 ===== -->
+            <div class="grid grid-cols-6 gap-4 mb-6">
+                <div class="stat-card-gradient red">
+                    <div class="stat-icon"><i class="ph ph-users"></i></div>
+                    <div class="stat-value">{{ kpi.patients.toLocaleString() }}</div>
+                    <div class="stat-label">病例数</div>
+                </div>
+                <div class="stat-card-gradient green">
+                    <div class="stat-icon"><i class="ph ph-test-tube"></i></div>
+                    <div class="stat-value">{{ kpi.samples.toLocaleString() }}</div>
+                    <div class="stat-label">样本数</div>
+                </div>
+                <div class="stat-card-gradient steel">
+                    <div class="stat-icon"><i class="ph ph-hard-drives"></i></div>
+                    <div class="stat-value">{{ kpi.fileSize }}</div>
+                    <div class="stat-label">文件大小</div>
+                </div>
+                <div class="stat-card-gradient purple">
+                    <div class="stat-icon"><i class="ph ph-first-aid-kit"></i></div>
+                    <div class="stat-value">{{ kpi.diseases }}</div>
+                    <div class="stat-label">覆盖病种</div>
+                </div>
+                <div class="stat-card-gradient light-red">
+                    <div class="stat-icon"><i class="ph ph-dna"></i></div>
+                    <div class="stat-value">{{ kpi.mutations.toLocaleString() }}</div>
+                    <div class="stat-label">高频突变基因</div>
+                </div>
+                <div class="stat-card-gradient dark">
+                    <div class="stat-icon"><i class="ph ph-chart-pie-slice"></i></div>
+                    <div class="stat-value">{{ kpi.completeness }}%</div>
+                    <div class="stat-label">数据完整率</div>
+                </div>
+            </div>
+
+            <!-- ===== 科研队列状态总览 ===== -->
+            <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="section-title">
+                        <i class="ph ph-rows"></i> 科研队列状态总览
+                    </h3>
+                    <el-button size="mini" type="text" class="rounded-8px">
+                        查看全部 <i class="ph ph-arrow-right ml-1"></i>
+                    </el-button>
+                </div>
+                <div class="grid grid-cols-5 gap-3">
+                    <div class="overview-stat-card-gradient dark-soft">
+                        <div class="stat-value">{{ cohortStats.total }}</div>
+                        <div class="stat-label">全部队列</div>
+                    </div>
+                    <div class="overview-stat-card-gradient red-soft">
+                        <div class="stat-value">{{ cohortStats.open }}</div>
+                        <div class="stat-label">开放入组中</div>
+                    </div>
+                    <div class="overview-stat-card-gradient steel-soft">
+                        <div class="stat-value">{{ cohortStats.followup }}</div>
+                        <div class="stat-label">随访中</div>
+                    </div>
+                    <div class="overview-stat-card-gradient warm-soft">
+                        <div class="stat-value">{{ cohortStats.locked }}</div>
+                        <div class="stat-label">已锁定</div>
+                    </div>
+                    <div class="overview-stat-card-gradient dark-soft">
+                        <div class="stat-value">{{ cohortStats.closed }}</div>
+                        <div class="stat-label">已关闭/归档</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 mt-4 pt-4 border-t border-gray-100">
+                    <span class="text-xs text-gray-500">最近活跃队列：</span>
+                    <div class="cohort-mini-card" v-for="cohort in recentCohorts" :key="cohort.id">
+                        <span class="status-tag" :class="'status-' + cohort.status">{{ cohort.statusText }}</span>
+                        <span class="text-sm font-medium text-gray-700">{{ cohort.name }}</span>
+                        <span class="text-xs text-gray-400">{{ cohort.count }}人</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 图表区域 + 右侧面板 ===== -->
+            <div class="grid grid-cols-12 gap-6 mb-6">
+                <!-- 病例部位分布 -->
+                <div class="col-span-5 bg-white rounded-lg border border-gray-200 p-5">
+                    <h3 class="section-title mb-4">
+                        <i class="ph ph-person-arms-spread"></i> 病例部位分布（例）
+                    </h3>
+                    <div id="bodyPartChart" class="chart-container" style="height: 260px;"></div>
+                </div>
+
+                <!-- 病例组学分布 -->
+                <div class="col-span-4 bg-white rounded-lg border border-gray-200 p-5">
+                    <h3 class="section-title mb-4">
+                        <i class="ph ph-chart-donut"></i> 病例组学分布
+                    </h3>
+                    <div id="omicsChart" class="chart-container" style="height: 260px;"></div>
+                </div>
+
+                <!-- 右侧面板：待办 + 数据质量 + 工具箱 -->
+                <div class="col-span-3 space-y-4">
+                    <!-- 我的待办 -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="section-title" style="font-size: 14px;">
+                                <i class="ph ph-clipboard-text"></i> 我的待办
+                            </h3>
+                            <el-badge :value="todoList.reduce(function(s,t){ return s+t.count; }, 0)" :max="99"
+                                type="danger" class="mr-1"></el-badge>
+                        </div>
+                        <div v-for="(todo, idx) in todoList" :key="idx" class="todo-item">
+                            <span class="todo-badge" :class="todo.color"></span>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs text-gray-800 truncate">{{ todo.title }}</div>
+                                <div class="text-xs text-gray-400">{{ todo.sub }}</div>
+                            </div>
+                            <span class="text-xs font-semibold" :style="{ color: todo.countColor }">{{ todo.count
+                                }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 数据质量概览 -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                        <h3 class="section-title mb-3" style="font-size: 14px;">
+                            <i class="ph ph-seal-check"></i> 数据质量
+                        </h3>
+                        <div v-for="(q, idx) in qualityMetrics" :key="idx" class="mb-3 last:mb-0">
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="text-gray-600">{{ q.label }}</span>
+                                <span class="font-semibold"
+                                    :style="{ color: q.value >= 85 ? '#027a48' : q.value >= 70 ? '#b54708' : '#b42318' }">
+                                    {{ q.value }}%</span>
+                            </div>
+                            <div class="quality-bar">
+                                <div class="fill"
+                                    :style="{ width: q.value + '%', background: q.value >= 85 ? '#10b981' : q.value >= 70 ? '#f59e0b' : '#ef4444' }">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 工具箱 -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                        <h3 class="section-title mb-3" style="font-size: 14px;">
+                            <i class="ph ph-toolbox"></i> 工具箱
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="toolbox-item" v-for="tool in toolbox" :key="tool.label">
+                                <i class="ph" :class="tool.icon"></i>
+                                <span>{{ tool.label }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== WHO 病例分布 + 最近活动 ===== -->
+            <div class="grid grid-cols-12 gap-6">
+                <!-- WHO 病例分布 -->
+                <div class="col-span-8 bg-white rounded-lg border border-gray-200 p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="section-title">
+                            <i class="ph ph-graph"></i> WHO 病例分布（肿瘤分类概览）
+                        </h3>
+                        <el-button size="mini" plain class="rounded-8px" @click="$root.initCharts()">
+                            <i class="ph ph-arrows-clockwise mr-1"></i> 刷新视图
+                        </el-button>
+                    </div>
+                    <div id="whoChart" class="chart-container" style="height: 360px;"></div>
+                </div>
+
+                <!-- 最近活动 -->
+                <div class="col-span-4 bg-white rounded-lg border border-gray-200 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="section-title" style="font-size: 14px;">
+                            <i class="ph ph-clock-counter-clockwise"></i> 最近活动
+                        </h3>
+                        <el-button size="mini" type="text" class="rounded-8px text-xs">查看全部</el-button>
+                    </div>
+                    <div v-for="(log, idx) in recentActivity" :key="idx" class="activity-timeline-item">
+                        <div class="activity-dot" :class="log.type">
+                            <i class="ph" :class="getActivityIcon(log.type)"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="action-text">
+                                <span class="font-medium">{{ log.user }}</span>
+                                {{ log.action }}
+                            </div>
+                            <div class="action-time">{{ log.time }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 数据 → 逻辑 → 挂载（顺序不可颠倒） -->
+    <script src="homepage_v1.data.js"></script>
+    <script src="homepage_v1.js"></script>
+</body>
+
+</html>

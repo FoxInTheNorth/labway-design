@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMP车间管理系统 - 车间总览</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset@0.58.0/tailwind.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime@0.58.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.14/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+    <link rel="stylesheet" href="workshop_overview.css">
+</head>
+
+<body>
+    <div id="app">
+        <div class="app-layout">
+            <!-- 左侧深色导航栏 -->
+            <nav class="subsystem-sidebar">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo">
+                        <i class="ph ph-industry"></i>
+                    </div>
+                    <div class="sidebar-brand-text">
+                        <span class="sidebar-brand-name">GMP车间</span>
+                        <span class="sidebar-brand-sub">管理系统</span>
+                    </div>
+                </div>
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active"><i class="ph ph-squares-four"></i> 车间总览</a></li>
+                    <li><a href="#"><i class="ph ph-thermometer"></i> 环境监测</a></li>
+                    <li><a href="#"><i class="ph ph-warning-circle"></i> 报警管理</a></li>
+                    <li><a href="#"><i class="ph ph-desktop-tower"></i> 设备管理</a></li>
+                    <li><a href="#"><i class="ph ph-chart-bar"></i> 数据报表</a></li>
+                    <li><a href="#"><i class="ph ph-file-text"></i> SOP管理</a></li>
+                    <li><a href="#"><i class="ph ph-users"></i> 人员管理</a></li>
+                    <li><a href="#"><i class="ph ph-gear"></i> 系统设置</a></li>
+                </ul>
+                <div class="sidebar-footer">
+                    <a href="#"><i class="ph ph-sign-out"></i> 退出系统</a>
+                </div>
+            </nav>
+
+            <!-- 右侧内容区 -->
+            <div class="main-area">
+                <header class="header">
+                    <div class="header-content">
+                        <h1 class="header-title">车间总览看板</h1>
+                        <div class="user-section">
+                            <div class="user-info">
+                                <div class="user-name">{{ userInfo.name }}</div>
+                                <div class="user-role">{{ userInfo.role }}</div>
+                            </div>
+                            <el-dropdown trigger="click">
+                                <div class="user-avatar">
+                                    <i class="ph ph-user-circle"></i>
+                                </div>
+                                <el-dropdown-menu slot="dropdown">
+                                    <div class="user-dropdown-header">
+                                        <div class="user-avatar-large">
+                                            <i class="ph ph-user-circle"></i>
+                                        </div>
+                                        <div class="user-info-text">
+                                            <div class="user-name">{{ userInfo.name }}</div>
+                                            <div class="user-meta">
+                                                <span class="user-dept"><i class="ph ph-buildings"></i> {{
+                                                    userInfo.department }}</span>
+                                                <span class="user-role-badge"><i class="ph ph-identification-badge"></i>
+                                                    {{ userInfo.role
+                                                    }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <el-dropdown-item divided>
+                                        <i class="ph ph-key"></i><span>修改密码</span>
+                                    </el-dropdown-item>
+                                    <el-dropdown-item>
+                                        <i class="ph ph-gear"></i><span>系统设置</span>
+                                    </el-dropdown-item>
+                                    <el-dropdown-item divided>
+                                        <i class="ph ph-sign-out"></i><span>退出登录</span>
+                                    </el-dropdown-item>
+                                </el-dropdown-menu>
+                            </el-dropdown>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="main-content">
+                    <!-- 筛选工具栏 -->
+                    <div class="filter-toolbar">
+                        <div class="toolbar-left">
+                            <div class="toolbar-item">
+                                <label class="toolbar-label">当前车间</label>
+                                <el-select v-model="currentWorkshopId" placeholder="选择车间" @change="onWorkshopChange"
+                                    class="toolbar-select" size="small">
+                                    <el-option v-for="ws in workshops" :key="ws.id" :label="ws.name" :value="ws.id">
+                                        <span>{{ ws.name }}</span>
+                                        <span class="ws-code">{{ ws.code }}</span>
+                                    </el-option>
+                                </el-select>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <el-button class="btn-primary-custom" size="small" @click="refreshData">
+                                <i class="ph ph-arrow-clockwise"></i> 刷新
+                            </el-button>
+                        </div>
+                    </div>
+
+                    <!-- 车间概况 + 最近报警 并排 -->
+                    <div class="info-row">
+                        <div class="info-panel">
+                            <div class="info-panel-header">
+                                <span><i class="ph ph-squares-four"></i> 车间概况</span>
+                                <span class="refresh-btn" @click="refreshData">
+                                    <i class="ph ph-arrow-clockwise"></i>
+                                </span>
+                            </div>
+                            <div class="info-panel-body">
+                                <div class="stats-grid">
+                                    <div class="stat-cell">
+                                        <div class="stat-label">设备总数</div>
+                                        <div class="stat-num">{{ workshopStats.totalDevices }}</div>
+                                    </div>
+                                    <div class="stat-cell">
+                                        <div class="stat-label">在线设备</div>
+                                        <div class="stat-num success">{{ workshopStats.onlineDevices }}</div>
+                                    </div>
+                                    <div class="stat-cell">
+                                        <div class="stat-label">今日报警</div>
+                                        <div class="stat-num danger">{{ workshopStats.todayAlarms }}</div>
+                                    </div>
+                                    <div class="stat-cell">
+                                        <div class="stat-label">运行率</div>
+                                        <div class="stat-num primary">{{ workshopStats.onlineRate }}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-panel info-panel-compact">
+                            <div class="info-panel-header">
+                                <span><i class="ph ph-bell-ringing"></i> 最近报警</span>
+                                <span class="view-all" @click="openAlarmList">
+                                    <i class="ph ph-caret-right"></i>
+                                </span>
+                            </div>
+                            <div class="info-panel-body">
+                                <div class="alarm-list">
+                                    <div v-for="(alarm, idx) in currentAlarms.slice(0, 3)" :key="idx" class="alarm-item"
+                                        @click="openAlarmDetail(alarm)">
+                                        <div class="alarm-info">
+                                            <div class="alarm-type"
+                                                :class="alarm.alarmType === 'upper' ? 'alarm-upper' : 'alarm-lower'">
+                                                {{ alarm.alarmType === 'upper' ? '↑' : '↓' }} {{ alarm.type }}
+                                            </div>
+                                            <div class="alarm-device">{{ alarm.deviceName }}</div>
+                                        </div>
+                                        <div class="alarm-meta">
+                                            <div class="alarm-value">{{ alarm.value }}</div>
+                                            <div class="alarm-time">{{ alarm.time.split(' ')[1] }}</div>
+                                        </div>
+                                    </div>
+                                    <div v-if="currentAlarms.length === 0" class="empty-state">暂无报警</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 四个设备统计卡片 -->
+                    <div class="env-stat-cards">
+                        <div v-for="cat in statCardCategories" :key="cat.id" class="env-stat-card">
+                            <div class="env-stat-header">
+                                <div class="env-stat-icon" :style="{ background: cat.color + '18', color: cat.color }">
+                                    <i :class="'ph ph-' + cat.icon"></i>
+                                </div>
+                                <div class="env-stat-info">
+                                    <div class="env-stat-title">{{ cat.name }}</div>
+                                    <div class="env-stat-meta">{{ cat.deviceCount }}台设备</div>
+                                </div>
+                            </div>
+                            <div class="env-stat-body">
+                                <div class="env-stat-row">
+                                    <span class="env-stat-label">最高</span>
+                                    <span class="env-stat-value danger">{{ cat.maxValue }}<span class="env-stat-unit">{{
+                                            cat.unit }}</span></span>
+                                </div>
+                                <div class="env-stat-row">
+                                    <span class="env-stat-label">最低</span>
+                                    <span class="env-stat-value success">{{ cat.minValue }}<span
+                                            class="env-stat-unit">{{ cat.unit }}</span></span>
+                                </div>
+                                <div class="env-stat-divider"></div>
+                                <div class="env-stat-row">
+                                    <span class="env-stat-label">在线</span>
+                                    <span class="env-stat-value online">{{ cat.normalCount }}</span>
+                                    <span class="env-stat-sep">·</span>
+                                    <span class="env-stat-label">离线</span>
+                                    <span class="env-stat-value offline">{{ cat.offlineCount }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 设备状态表格 -->
+                    <div class="card no-shadow">
+                        <div class="card-header">
+                            <span class="card-title"><i class="ph ph-desktop-tower"></i> 设备实时状态列表</span>
+                            <div class="table-toolbar">
+                                <el-select v-model="selectedCategories" multiple collapse-tags placeholder="设备分类"
+                                    @change="onCategorySelectChange" class="inline-select" size="mini">
+                                    <el-option v-for="cat in categories" :key="cat.id" :label="cat.name"
+                                        :value="cat.id">
+                                        <span class="category-dot-inline" :style="{ background: cat.color }"></span>
+                                        <span>{{ cat.name }}</span>
+                                    </el-option>
+                                </el-select>
+                                <span class="device-count">共 {{ filteredDevices.length }} 台</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrapper table-scroll-5">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>设备名称</th>
+                                            <th>分类</th>
+                                            <th>设备位置</th>
+                                            <th>当前值</th>
+                                            <th>单位</th>
+                                            <th>正常范围</th>
+                                            <th>状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="device in filteredDevices" :key="device.id"
+                                            :class="getAlarmRowClass(device)">
+                                            <td class="device-name-cell">{{ device.name }}</td>
+                                            <td>
+                                                <span class="category-tag"
+                                                    :style="{ background: getCategoryColor(device.category) + '20', color: getCategoryColor(device.category) }">
+                                                    {{ getCategoryName(device.category) }}
+                                                </span>
+                                            </td>
+                                            <td class="location-cell">{{ device.location }}</td>
+                                            <td class="value-cell">
+                                                <span :class="getValueClass(device)">{{ getLatestValue(device)
+                                                    }}</span>
+                                            </td>
+                                            <td>{{ device.unit }}</td>
+                                            <td class="range-cell">{{ device.normalMin }} - {{ device.normalMax
+                                                }}</td>
+                                            <td>
+                                                <span class="status-badge" :class="'status-' + device.status">
+                                                    {{ getStatusLabel(device.status) }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 设备时序统计图表 -->
+                    <div class="card no-shadow">
+                        <div class="card-header chart-card-header">
+                            <span class="card-title"><i class="ph ph-chart-line"></i> 设备时序统计</span>
+                            <div class="chart-toolbar">
+                                <el-select v-model="chartSelectedCategories" multiple collapse-tags placeholder="图表分类"
+                                    @change="onChartCategoryChange" class="inline-select" size="mini">
+                                    <el-option v-for="cat in categories" :key="cat.id" :label="cat.name"
+                                        :value="cat.id">
+                                        <span class="category-dot-inline" :style="{ background: cat.color }"></span>
+                                        <span>{{ cat.name }}</span>
+                                    </el-option>
+                                </el-select>
+                                <el-date-picker v-model="dateRange" type="daterange" range-separator="至"
+                                    start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
+                                    :picker-options="pickerOptions" @change="onDateRangeChange" size="small"
+                                    class="chart-datepicker">
+                                </el-date-picker>
+                                <el-radio-group v-model="displayGranularity" size="mini" @change="onGranularityChange"
+                                    class="chart-granularity">
+                                    <el-radio-button label="day">日</el-radio-button>
+                                    <el-radio-button label="week">周</el-radio-button>
+                                    <el-radio-button label="month">月</el-radio-button>
+                                </el-radio-group>
+                                <el-button class="btn-text-custom" size="mini" @click="resetChartView">
+                                    <i class="ph ph-arrows-out"></i> 重置缩放
+                                </el-button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-legend">
+                                <span v-for="(dev, idx) in chartFilteredDevices" :key="dev.id" class="legend-item"
+                                    :class="{ disabled: !legendVisible[dev.id] }" @click="toggleLegend(dev.id)">
+                                    <span class="legend-dot"
+                                        :style="{ background: colorPool[idx % colorPool.length] }"></span>
+                                    {{ dev.name }}
+                                </span>
+                            </div>
+                            <div class="chart-wrapper">
+                                <div class="chart-container" ref="chartContainer">
+                                    <canvas id="trendChart" ref="trendChart"></canvas>
+                                    <div class="chart-tooltip" v-show="tooltip.visible"
+                                        :style="{ left: tooltip.x + 'px', top: tooltip.y + 'px' }">
+                                        <div class="tooltip-time">{{ tooltip.time }}</div>
+                                        <div v-for="item in tooltip.items" :key="item.name" class="tooltip-item">
+                                            <span class="tooltip-dot" :style="{ background: item.color }"></span>
+                                            <span class="tooltip-name">{{ item.name }}:</span>
+                                            <span class="tooltip-value">{{ item.value }} {{ item.unit }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="time-slider">
+                                    <div class="slider-track" ref="sliderTrack">
+                                        <div class="slider-range" :style="sliderRangeStyle"
+                                            @mousedown="startSliderDrag"></div>
+                                        <div class="slider-handle left" :style="{ left: sliderLeftPercent + '%' }"
+                                            @mousedown.stop="startHandleDrag('left', $event)"></div>
+                                        <div class="slider-handle right" :style="{ left: sliderRightPercent + '%' }"
+                                            @mousedown.stop="startHandleDrag('right', $event)"></div>
+                                    </div>
+                                    <div class="slider-labels">
+                                        <span>{{ sliderStartTime }}</span>
+                                        <span>{{ sliderEndTime }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.14/lib/index.js"></script>
+    <script src="workshop_overview.data.js"></script>
+    <script src="workshop_overview.js"></script>
+</body>
+
+</html>

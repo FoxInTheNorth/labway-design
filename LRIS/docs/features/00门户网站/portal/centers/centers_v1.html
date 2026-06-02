@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>中心设置 - 淮海医学科技创新中心</title>
+
+    <!-- UnoCSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset/normalize.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+
+    <!-- Google Fonts - HarmonyOS Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=HarmonyOS+Sans+SC:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+
+    <!-- 共享组件样式 -->
+    <link rel="stylesheet" href="../components/navbar_v1.css" />
+    <link rel="stylesheet" href="../components/breadcrumb.css" />
+    <link rel="stylesheet" href="../components/footer_v1.css" />
+
+    <!-- 页面样式 -->
+    <link rel="stylesheet" href="centers_v1.css" />
+</head>
+
+<body class="page-centers">
+
+    <!-- ===== 顶部导航栏 ===== -->
+    <nav class="portal-navbar">
+        <a href="../index/index_v1.html" class="navbar-brand">
+            <img src="../../assets/logo1.png" alt="Logo" class="navbar-logo" />
+            <span class="navbar-title">淮海医学科技创新中心</span>
+        </a>
+        <ul class="navbar-menu">
+            <li class="navbar-menu-item">
+                <a href="../index/index_v1.html" class="navbar-menu-link">首页</a>
+            </li>
+            <li class="navbar-menu-item">
+                <span class="navbar-menu-link">
+                    中心简介
+                    <i class="ph ph-caret-down arrow-icon"></i>
+                </span>
+                <div class="navbar-dropdown">
+                    <a href="../about/about_v1.html?section=vision" class="navbar-dropdown-item">愿景使命</a>
+                    <a href="../about/about_v1.html?section=director" class="navbar-dropdown-item">主任寄语</a>
+                    <a href="../about/about_v1.html?section=org" class="navbar-dropdown-item">组织架构</a>
+                    <div class="navbar-dropdown-divider"></div>
+                    <a href="../about/about_v1.html?section=intro" class="navbar-dropdown-item">中心简介</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item">
+                <span class="navbar-menu-link">
+                    科学研究
+                    <i class="ph ph-caret-down arrow-icon"></i>
+                </span>
+                <div class="navbar-dropdown">
+                    <a href="../research/research_v1.html?section=team" class="navbar-dropdown-item">研究团队</a>
+                    <a href="../research/research_v1.html?section=frontier" class="navbar-dropdown-item">研究前沿</a>
+                    <a href="../research/research_v1.html?section=lecture" class="navbar-dropdown-item">学术讲座</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item active">
+                <span class="navbar-menu-link">
+                    中心设置
+                    <i class="ph ph-caret-down arrow-icon"></i>
+                </span>
+                <div class="navbar-dropdown">
+                    <a href="centers_v1.html?center=bigdata" class="navbar-dropdown-item">健康医疗大数据中心</a>
+                    <a href="centers_v1.html?center=innovation" class="navbar-dropdown-item">科技创新与公共服务中心</a>
+                    <a href="centers_v1.html?center=clinical" class="navbar-dropdown-item">临床研究与医学转化中心</a>
+                    <a href="centers_v1.html?center=biobank" class="navbar-dropdown-item">生物样本中心</a>
+                    <a href="centers_v1.html?center=precision" class="navbar-dropdown-item">精准医学中心</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item">
+                <span class="navbar-menu-link">
+                    新闻与公告
+                    <i class="ph ph-caret-down arrow-icon"></i>
+                </span>
+                <div class="navbar-dropdown">
+                    <a href="../news/news_v1.html?category=dynamic" class="navbar-dropdown-item">中心动态</a>
+                    <a href="../news/news_v1.html?category=notice" class="navbar-dropdown-item">通知公告</a>
+                    <a href="../news/news_v1.html?category=news" class="navbar-dropdown-item">新闻动态</a>
+                    <a href="../news/news_v1.html?category=policy" class="navbar-dropdown-item">政策法规</a>
+                </div>
+            </li>
+            <li class="navbar-menu-item">
+                <a href="../resources/resources_v1.html" class="navbar-menu-link">资源共享</a>
+            </li>
+            <li class="navbar-menu-item">
+                <a href="../systems/systems_v1.html" class="navbar-menu-link">系统关联</a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ===== 面包屑 ===== -->
+    <div class="portal-breadcrumb">
+        <div class="portal-breadcrumb-inner">
+            <a href="../index/index_v1.html" class="portal-breadcrumb-item">首页</a>
+            <span class="portal-breadcrumb-separator"><i class="ph ph-caret-right"></i></span>
+            <span class="portal-breadcrumb-current">中心设置</span>
+        </div>
+    </div>
+
+    <!-- ===== 五大中心图片网格 ===== -->
+    <section class="centers-grid-section">
+        <div class="centers-grid-inner">
+            <div class="centers-grid-title">五大核心支撑体系</div>
+            <p class="centers-grid-subtitle">医学科技创新中心下设五大核心支撑平台，覆盖大数据、基础实验、临床转化、生物样本与精准医学全链条</p>
+            <div id="center-grid" class="centers-grid"></div>
+        </div>
+    </section>
+
+    <!-- ===== 当前中心详情 ===== -->
+    <section class="center-detail-section">
+        <div class="center-detail-inner">
+            <div id="center-detail"></div>
+        </div>
+    </section>
+
+    <!-- ===== 底部信息栏 ===== -->
+    <footer class="portal-footer">
+        <div class="footer-content">
+            <div class="footer-info">
+                <div class="footer-info-title">淮海医学科技创新中心</div>
+                <div class="footer-info-item">
+                    <i class="ph ph-map-pin"></i>
+                    <span>地址：安徽省宿州市埇桥区某某路某某号</span>
+                </div>
+                <div class="footer-info-item">
+                    <i class="ph ph-phone"></i>
+                    <span>联系电话：0557-XXXXXXXX</span>
+                </div>
+                <div class="footer-info-item">
+                    <i class="ph ph-envelope"></i>
+                    <span>邮箱：innovation@hospital.com</span>
+                </div>
+            </div>
+            <div class="footer-links">
+                <div class="footer-links-title">快捷链接</div>
+                <ul class="footer-links-list">
+                    <li><a href="../about/about_v1.html?section=intro">中心简介</a></li>
+                    <li><a href="../research/research_v1.html?section=team">研究团队</a></li>
+                    <li><a href="centers_v1.html">中心设置</a></li>
+                    <li><a href="../news/news_v1.html?category=notice">通知公告</a></li>
+                    <li><a href="../resources/resources_v1.html">资源共享</a></li>
+                    <li><a href="../systems/systems_v1.html">系统关联</a></li>
+                </ul>
+            </div>
+            <div class="footer-qrcode">
+                <div class="footer-qrcode-title">关注我们</div>
+                <div class="footer-qrcode-img">
+                    <span>公众号二维码</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            Copyright &copy; 2026 淮海医学科技创新中心 All Rights Reserved
+        </div>
+    </footer>
+
+    <!-- 数据 + 逻辑 -->
+    <script src="centers_v1.data.js"></script>
+    <script src="centers_v1.js"></script>
+</body>
+
+</html>

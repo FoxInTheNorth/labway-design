@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据集列表 - Labway LMOD</title>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <link rel="stylesheet" href="../../00导航栏/navbar_v1.css">
+    <link rel="stylesheet" href="dataset_list_v2.css">
+    <script src="../../00导航栏/navbar-component.js"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div id="app">
+        <!-- ===== 顶部导航（复用组件） ===== -->
+        <app-navbar active-module="exploration" @navigate="handleNavbarNavigate"
+            @user-command="handleUserCommand"></app-navbar>
+
+        <!-- ===== 页面头部区域 ===== -->
+        <div class="page-header-area">
+            <div class="page-title-row">
+                <div class="page-title">
+                    <i class="ph ph-database"></i>
+                    数据集管理
+                </div>
+                <button class="btn-create-dataset" @click="goCreateDataset">
+                    <i class="ph ph-plus"></i> 创建数据集
+                </button>
+            </div>
+
+            <!-- 统计概览 -->
+            <div class="stats-overview">
+                <div class="stat-overview-item">
+                    <div class="stat-number">{{ totalCount }}</div>
+                    <div class="stat-label">总数据集</div>
+                </div>
+                <div class="stat-overview-item">
+                    <div class="stat-number">{{ totalPatients.toLocaleString() }}</div>
+                    <div class="stat-label">总患者数</div>
+                </div>
+                <div class="stat-overview-item">
+                    <div class="stat-number">{{ publicCount }}</div>
+                    <div class="stat-label">公开</div>
+                </div>
+                <div class="stat-overview-item">
+                    <div class="stat-number">{{ restrictedCount }}</div>
+                    <div class="stat-label">需审批</div>
+                </div>
+                <div class="stat-overview-item">
+                    <div class="stat-number">{{ privateCount }}</div>
+                    <div class="stat-label">私有</div>
+                </div>
+                <div class="stat-overview-item">
+                    <div class="stat-number">{{ favoritedCount }}</div>
+                    <div class="stat-label">已收藏</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 工具栏区域 ===== -->
+        <div class="toolbar-area">
+            <div class="search-box">
+                <el-input v-model="searchKeyword" placeholder="搜索数据集名称、描述、标签..." clearable prefix-icon="el-icon-search"
+                    size="default" @input="handleSearch"></el-input>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">权限</span>
+                <el-select v-model="filterPermission" placeholder="全部" size="small" style="width: 110px;" clearable
+                    @change="handleFilter">
+                    <el-option v-for="item in permissionOptions" :key="item.value" :label="item.label"
+                        :value="item.value"></el-option>
+                </el-select>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">来源</span>
+                <el-select v-model="filterSource" placeholder="全部" size="small" style="width: 140px;" clearable
+                    @change="handleFilter">
+                    <el-option v-for="item in sourceOptions" :key="item.value" :label="item.label"
+                        :value="item.value"></el-option>
+                </el-select>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">科室</span>
+                <el-select v-model="filterDepartment" placeholder="全部" size="small" style="width: 120px;" clearable
+                    @change="handleFilter">
+                    <el-option v-for="item in departmentOptions" :key="item.value" :label="item.label"
+                        :value="item.value"></el-option>
+                </el-select>
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <div class="view-toggle">
+                <button class="view-toggle-btn" :class="{ active: viewMode === 'card' }" @click="viewMode = 'card'"
+                    title="卡片视图">
+                    <i class="ph ph-squares-four"></i>
+                </button>
+                <button class="view-toggle-btn" :class="{ active: viewMode === 'list' }" @click="viewMode = 'list'"
+                    title="列表视图">
+                    <i class="ph ph-list"></i>
+                </button>
+            </div>
+
+            <el-button size="small" plain class="rounded-lg" @click="resetFilters" v-if="hasActiveFilters">
+                <i class="ph ph-arrows-clockwise mr-1"></i> 重置
+            </el-button>
+        </div>
+
+        <!-- ===== Tab 分类 ===== -->
+        <div class="category-tabs-bar">
+            <div class="category-tab-item" :class="{ active: activeTab === 'all' }" @click="switchTab('all')">
+                <i class="ph ph-database"></i> 全部
+                <span class="tab-count">{{ datasets.length }}</span>
+            </div>
+            <div class="category-tab-item" :class="{ active: activeTab === 'favorited' }"
+                @click="switchTab('favorited')">
+                <i class="ph ph-star"></i> 已收藏
+                <span class="tab-count">{{ favoritedCount }}</span>
+            </div>
+            <div class="category-tab-item" :class="{ active: activeTab === 'accessible' }"
+                @click="switchTab('accessible')">
+                <i class="ph ph-eye"></i> 可访问
+                <span class="tab-count">{{ accessibleCount }}</span>
+            </div>
+            <div class="category-tab-item" :class="{ active: activeTab === 'restricted' }"
+                @click="switchTab('restricted')">
+                <i class="ph ph-lock-key"></i> 需申请
+                <span class="tab-count">{{ restrictedCount }}</span>
+            </div>
+        </div>
+
+        <!-- ===== 内容区域 ===== -->
+        <div class="content-area">
+
+            <!-- 空状态 -->
+            <div v-if="paginatedDatasets.length === 0" class="empty-state">
+                <i class="ph ph-magnifying-glass"></i>
+                <div class="empty-title">未找到匹配的数据集</div>
+                <div class="empty-desc">尝试调整筛选条件或搜索关键词</div>
+                <button class="btn-create-dataset" @click="goCreateDataset">
+                    <i class="ph ph-plus"></i> 创建新数据集
+                </button>
+            </div>
+
+            <!-- 卡片视图 -->
+            <div v-if="viewMode === 'card' && paginatedDatasets.length > 0" class="dataset-grid">
+                <div v-for="ds in paginatedDatasets" :key="ds.id" class="dataset-card" :class="getCardClass(ds)"
+                    @click="handleCardClick(ds)">
+
+                    <!-- 顶部行 -->
+                    <div class="card-top-row">
+                        <div class="card-tags">
+                            <span class="card-permission-tag" :class="ds.permission">
+                                <i :class="getPermissionIcon(ds.permission)"></i>
+                                {{ getPermissionLabel(ds.permission) }}
+                            </span>
+                            <span class="card-dept-tag">
+                                <i class="ph ph-buildings"></i> {{ ds.department }}
+                            </span>
+                            <span v-if="ds.status === 'syncing'" class="card-status-syncing">
+                                <i class="ph ph-spinner"></i> 同步中
+                            </span>
+                        </div>
+                        <div class="card-actions-top" @click.stop>
+                            <button class="btn-favorite" :class="{ active: ds.favorited }"
+                                @click.stop="toggleFavorite(ds)">
+                                <i :class="ds.favorited ? 'ph-fill ph-star' : 'ph ph-star'"></i>
+                            </button>
+                            <button class="btn-more" @click.stop="toggleMoreMenu(ds)">
+                                <i class="ph ph-dots-three"></i>
+                                <div v-if="moreMenuId === ds.id" class="more-dropdown" @click.stop>
+                                    <div class="more-dropdown-item" @click.stop="openDetail(ds)">
+                                        <i class="ph ph-eye"></i> 详情
+                                    </div>
+                                    <div class="more-dropdown-item" @click.stop="exportDataset(ds)">
+                                        <i class="ph ph-download-simple"></i> 导出
+                                    </div>
+                                    <div class="more-dropdown-item danger" @click.stop="deleteDataset(ds)">
+                                        <i class="ph ph-trash"></i> 删除
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 标题 + 描述 -->
+                    <div class="card-title">{{ ds.name }}</div>
+                    <div class="card-description">{{ ds.description }}</div>
+
+                    <!-- 业务标签 -->
+                    <div class="card-biz-tags" v-if="ds.tags && ds.tags.length">
+                        <span v-for="tag in ds.tags" :key="tag" class="biz-tag">{{ tag }}</span>
+                    </div>
+
+                    <!-- 统计信息（一行精简） -->
+                    <div class="card-stats-row">
+                        <span v-if="ds.permission === 'public' || ds.permission === 'private'">
+                            <span class="stat-highlight">{{ ds.patientCount.toLocaleString() }}</span> 患者
+                        </span>
+                        <span v-else>
+                            <span class="stat-highlight">***</span> 患者
+                        </span>
+                        <span class="stat-sep"></span>
+                        <span v-if="ds.permission === 'public' || ds.permission === 'private'">
+                            {{ ds.fieldCount }} 个字段
+                        </span>
+                        <span v-else>
+                            ** 个字段
+                        </span>
+                        <span class="stat-sep"></span>
+                        <span>{{ ds.sourceLabel }}</span>
+                    </div>
+
+                    <!-- 字段分类 -->
+                    <div class="card-field-cats" v-if="ds.fieldCategories">
+                        <span v-for="cat in ds.fieldCategories" :key="cat" class="field-cat-tag">{{ cat }}</span>
+                    </div>
+
+                    <!-- 底部信息 -->
+                    <div class="card-bottom-info">
+                        <div class="card-creator">
+                            <div class="creator-dot">{{ ds.creatorAvatar }}</div>
+                            <span>{{ ds.creator }}</span>
+                        </div>
+                        <div>{{ ds.updatedAt }}</div>
+                    </div>
+
+                    <!-- 操作按钮 / 遮罩 -->
+                    <template v-if="ds.permission === 'restricted'">
+                        <div class="card-restricted-mask">
+                            <button class="btn-request-access" @click.stop="requestAccess(ds)">
+                                <i class="ph ph-lock-key"></i> 申请访问
+                            </button>
+                        </div>
+                    </template>
+                    <template v-else>
+                        <div class="card-bottom-actions" @click.stop>
+                            <button class="card-action-btn primary" @click.stop="browseData(ds)">
+                                <i class="ph ph-magnifying-glass"></i> 浏览数据
+                            </button>
+                            <button class="card-action-btn" @click.stop="openDetail(ds)">
+                                <i class="ph ph-info"></i> 详情
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- 列表视图 -->
+            <div v-if="viewMode === 'list' && paginatedDatasets.length > 0" class="dataset-list-view">
+                <el-table :data="paginatedDatasets" style="width: 100%;"
+                    :header-cell-style="{ background: '#f9fafb', fontWeight: 600, color: '#374151' }"
+                    row-class-name="cursor-pointer" @row-click="handleCardClick">
+                    <el-table-column label="数据集" min-width="200">
+                        <template slot-scope="scope">
+                            <div class="dataset-list-name">{{ scope.row.name }}</div>
+                            <div
+                                style="font-size:12px;color:#9ca3af;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">
+                                {{ scope.row.description }}
+                            </div>
+                        </template>
+                    </el-table-column>
+                    <el-table-column label="权限" width="90" align="center">
+                        <template slot-scope="scope">
+                            <span class="card-permission-tag" :class="scope.row.permission" style="font-size:11px;">
+                                {{ getPermissionLabel(scope.row.permission) }}
+                            </span>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="department" label="科室" width="100"></el-table-column>
+                    <el-table-column label="数据量" width="120" align="right">
+                        <template slot-scope="scope">
+                            <span v-if="scope.row.permission === 'public' || scope.row.permission === 'private'"
+                                style="font-weight:600;color:var(--life-red);">
+                                {{ scope.row.patientCount.toLocaleString() }} 人
+                            </span>
+                            <span v-else style="color:#9ca3af;">***</span>
+                        </template>
+                    </el-table-column>
+                    <el-table-column label="字段" width="70" align="right">
+                        <template slot-scope="scope">
+                            <span v-if="scope.row.permission === 'public' || scope.row.permission === 'private'">
+                                {{ scope.row.fieldCount }}
+                            </span>
+                            <span v-else style="color:#9ca3af;">**</span>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="creator" label="创建者" width="90"></el-table-column>
+                    <el-table-column label="更新" width="110">
+                        <template slot-scope="scope">
+                            <span style="font-size:12px;color:#9ca3af;">{{ scope.row.updatedAt }}</span>
+                        </template>
+                    </el-table-column>
+                    <el-table-column label="操作" width="150" align="center">
+                        <template slot-scope="scope">
+                            <el-button v-if="scope.row.permission === 'restricted'" size="mini" type="warning" plain
+                                class="rounded" @click.stop="requestAccess(scope.row)">
+                                <i class="ph ph-lock-key mr-1"></i> 申请
+                            </el-button>
+                            <el-button v-else size="mini" type="danger" plain class="rounded"
+                                @click.stop="browseData(scope.row)">
+                                <i class="ph ph-magnifying-glass mr-1"></i> 浏览
+                            </el-button>
+                        </template>
+                    </el-table-column>
+                </el-table>
+            </div>
+
+            <!-- 分页器 -->
+            <div class="pagination-area" v-if="filteredDatasets.length > pageSize">
+                <el-pagination background layout="prev, pager, next, jumper, sizes, total"
+                    :total="filteredDatasets.length" :page-size="pageSize" :current-page.sync="currentPage"
+                    :page-sizes="[6, 12, 24, 48]" @current-change="handlePageChange" @size-change="handleSizeChange">
+                </el-pagination>
+            </div>
+        </div>
+
+        <!-- ===== 详情抽屉 ===== -->
+        <el-drawer :title="detailDataset ? detailDataset.name : ''" :visible.sync="detailDrawerVisible" size="500px"
+            direction="rtl" class="detail-drawer" :before-close="closeDetailDrawer">
+            <div v-if="detailDataset" class="detail-drawer">
+                <!-- 基本信息 -->
+                <div class="drawer-section">
+                    <div class="drawer-section-title">
+                        <i class="ph ph-file-text"></i> 基本信息
+                    </div>
+                    <table class="info-table">
+                        <tr>
+                            <td>描述</td>
+                            <td>{{ detailDataset.description }}</td>
+                        </tr>
+                        <tr>
+                            <td>创建者</td>
+                            <td style="display:inline-flex;align-items:center;gap:6px;">
+                                <span class="creator-dot">{{ detailDataset.creatorAvatar }}</span>
+                                {{ detailDataset.creator }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>科室</td>
+                            <td>{{ detailDataset.department }}</td>
+                        </tr>
+                        <tr>
+                            <td>权限</td>
+                            <td>
+                                <span class="card-permission-tag" :class="detailDataset.permission">
+                                    {{ getPermissionLabel(detailDataset.permission) }}
+                                </span>
+                                <span v-if="detailDataset.permission === 'restricted'"
+                                    style="font-size:12px;color:#9ca3af;margin-left:8px;">需要申请审批后访问</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>来源</td>
+                            <td>{{ detailDataset.sourceLabel }}</td>
+                        </tr>
+                        <tr>
+                            <td>创建 / 更新</td>
+                            <td>{{ detailDataset.createdAt }} / {{ detailDataset.updatedAt }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- 数据概览 -->
+                <div class="drawer-section">
+                    <div class="drawer-section-title">
+                        <i class="ph ph-chart-bar"></i> 数据概览
+                    </div>
+                    <div class="detail-stats-row">
+                        <div class="detail-stat-card">
+                            <div class="ds-num">
+                                <template
+                                    v-if="detailDataset.permission === 'public' || detailDataset.permission === 'private'">
+                                    {{ detailDataset.patientCount.toLocaleString() }}
+                                </template>
+                                <template v-else>***</template>
+                            </div>
+                            <div class="ds-lbl">患者数</div>
+                        </div>
+                        <div class="detail-stat-card">
+                            <div class="ds-num">
+                                <template
+                                    v-if="detailDataset.permission === 'public' || detailDataset.permission === 'private'">
+                                    {{ detailDataset.fieldCount }}
+                                </template>
+                                <template v-else>**</template>
+                            </div>
+                            <div class="ds-lbl">字段数</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 字段分类 -->
+                <div class="drawer-section" v-if="detailDataset.fieldCategories">
+                    <div class="drawer-section-title">
+                        <i class="ph ph-list-checks"></i> 数据维度
+                    </div>
+                    <div class="field-tags">
+                        <span v-for="cat in detailDataset.fieldCategories" :key="cat" class="field-tag">{{ cat }}</span>
+                    </div>
+                </div>
+
+                <!-- 标签 -->
+                <div class="drawer-section" v-if="detailDataset.tags">
+                    <div class="drawer-section-title">
+                        <i class="ph ph-tag"></i> 标签
+                    </div>
+                    <div class="card-biz-tags" style="margin-bottom:0;">
+                        <span v-for="tag in detailDataset.tags" :key="tag" class="biz-tag">{{ tag }}</span>
+                    </div>
+                </div>
+
+                <!-- 底部操作 -->
+                <div class="drawer-actions">
+                    <template v-if="detailDataset.permission === 'restricted'">
+                        <button class="drawer-action-btn primary" @click="requestAccess(detailDataset)">
+                            <i class="ph ph-lock-key"></i> 申请访问
+                        </button>
+                    </template>
+                    <template v-else>
+                        <button class="drawer-action-btn primary" @click="browseData(detailDataset)">
+                            <i class="ph ph-magnifying-glass"></i> 浏览数据
+                        </button>
+                    </template>
+                    <button class="drawer-action-btn secondary" @click="closeDetailDrawerDirect">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </el-drawer>
+    </div>
+
+    <script src="dataset_list_v2.data.js"></script>
+    <script src="dataset_list_v2.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway LMOD - 文件管理 v2</title>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="file_upload_v2.css">
+    <link rel="stylesheet" href="../../00导航栏/navbar_v1.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <script src="../../00导航栏/navbar-component.js"></script>
+</head>
+
+<body class="pb-10">
+    <div id="app">
+
+        <!-- ===== 顶部导航（复用组件） ===== -->
+        <app-navbar active-module="management" @navigate="handleNavbarNavigate"
+            @user-command="handleUserCommand"></app-navbar>
+
+        <div class="flex" style="height: calc(100vh - 52px);">
+
+            <!-- ===== 左侧文件夹树 ===== -->
+            <aside class="bg-white border-r border-gray-200 flex flex-col flex-shrink-0" style="width: 260px;">
+                <div class="p-4 border-b border-gray-100">
+                    <el-button type="default" icon="el-icon-folder-add" onclick="showNewFolderDialog()"
+                        style="width: 100%; border-style: dashed;">新建文件夹</el-button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-3 space-y-1" id="folderTree"></div>
+                <div class="p-4 border-t border-gray-100">
+                    <div class="flex items-center justify-between text-xs text-gray-400 mb-2">
+                        <span>容量使用</span>
+                        <span class="font-medium text-gray-600">1.93GB / 400GB</span>
+                    </div>
+                    <div class="capacity-bar">
+                        <div class="fill" style="width: 0.5%"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ===== 右侧主内容区 ===== -->
+            <main class="flex-1 flex flex-col overflow-hidden">
+
+                <!-- 搜索栏 -->
+                <div class="bg-white border-b border-gray-200 px-6 py-3">
+                    <div class="flex items-center justify-end" style="gap: 10px;">
+                        <div class="search-wrapper">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" class="search-input" style="width: 180px;" placeholder="文件名"
+                                id="searchName">
+                        </div>
+                        <div class="search-wrapper">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" class="search-input" style="width: 120px;" placeholder="标签"
+                                id="searchTag">
+                        </div>
+                        <div class="search-wrapper">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" class="search-input" style="width: 120px;" placeholder="患者"
+                                id="searchPatient">
+                        </div>
+                        <el-button type="primary" icon="el-icon-search" onclick="searchFiles()"
+                            style="background: var(--life-red); border-color: var(--life-red);">搜索</el-button>
+                        <el-button icon="el-icon-refresh" onclick="resetSearch()">重置</el-button>
+                    </div>
+                </div>
+
+                <!-- 操作栏 -->
+                <div class="px-6 py-3 flex items-center justify-between">
+                    <div class="flex items-center" style="gap: 10px;">
+                        <el-button type="primary" icon="el-icon-upload2" onclick="showUploadModal()"
+                            style="background: var(--life-red); border-color: var(--life-red);">上传</el-button>
+                        <el-button icon="el-icon-delete" onclick="showRecycleBin()">回收站</el-button>
+                        <el-button icon="el-icon-time" onclick="showUploadHistory()">上传记录</el-button>
+                        <el-button icon="el-icon-price-tag" onclick="showTagManager()">文件标签管理</el-button>
+                    </div>
+                    <div class="text-xs text-gray-400 flex items-center gap-2">
+                        <span>容量使用</span>
+                        <span class="font-medium text-gray-600">1.93GB/400GB</span>
+                        <i class="ph ph-circle-info text-gray-300"></i>
+                    </div>
+                </div>
+
+                <!-- 批量操作栏 -->
+                <div id="batchBar" class="mx-6 batch-bar hidden">
+                    <span class="text-sm">已选 <strong id="selectedCount">0</strong> 个文件</span>
+                    <div style="width: 1px; height: 20px; background: #555;"></div>
+                    <el-button size="mini" type="text" style="color: white;" icon="el-icon-user"
+                        onclick="openBatchBindModal('patient')">绑定患者</el-button>
+                    <el-button size="mini" type="text" style="color: white;" icon="el-icon-folder"
+                        onclick="openBatchBindModal('category')">绑定分类</el-button>
+                    <el-button size="mini" type="text" style="color: white;" icon="el-icon-office-building"
+                        onclick="openBatchBindModal('vendor')">绑定厂商</el-button>
+                    <el-button size="mini" type="text" style="color: white;" icon="el-icon-setting"
+                        onclick="batchParseVCF()">解析VCF</el-button>
+                    <el-button size="mini" type="text" style="color: white;" icon="el-icon-delete"
+                        onclick="batchDelete()">删除</el-button>
+                    <el-button size="mini" type="text" style="color: #aaa; margin-left: auto;" icon="el-icon-close"
+                        onclick="clearSelection()">取消选择</el-button>
+                </div>
+
+                <!-- 文件列表区 -->
+                <div class="flex-1 overflow-auto px-6 pb-4">
+                    <!-- 拖拽上传区 -->
+                    <div id="dropZone" class="drop-zone p-8 text-center mb-4 hidden" ondragover="handleDragOver(event)"
+                        ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" onclick="triggerFileInput()">
+                        <i class="ph ph-cloud-arrow-up text-4xl text-gray-300 mb-3"></i>
+                        <p class="text-gray-500 text-sm">拖拽文件或文件夹到此处上传</p>
+                        <p class="text-gray-400 text-xs mt-1">支持多文件批量上传，保留原始目录结构</p>
+                        <p class="text-gray-400 text-xs mt-1">上传后可批量绑定患者、文件分类和厂商信息</p>
+                    </div>
+
+                    <!-- 文件表格 -->
+                    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                        <table class="file-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:40px">
+                                        <div class="ck-box" id="selectAllBox" onclick="toggleSelectAll()"><i
+                                                class="ph ph-check"></i></div>
+                                    </th>
+                                    <th>文件名</th>
+                                    <th>文件格式</th>
+                                    <th>文件大小</th>
+                                    <th>标签</th>
+                                    <th>来源</th>
+                                    <th>文件分类</th>
+                                    <th>关联患者</th>
+                                    <th>厂商</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fileTableBody"></tbody>
+                        </table>
+                        <div id="emptyState" class="hidden py-16 text-center">
+                            <i class="ph ph-folder-open text-5xl text-gray-200 mb-4"></i>
+                            <p class="text-gray-400 text-sm mb-2">当前文件夹为空</p>
+                            <p class="text-gray-300 text-xs mb-4">拖拽文件到此处，或点击上传按钮</p>
+                            <el-button type="primary" icon="el-icon-upload2" onclick="showUploadModal()"
+                                style="background: var(--life-red); border-color: var(--life-red);">上传文件</el-button>
+                        </div>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-sm text-gray-500">共 <strong id="totalCount">0</strong> 条</span>
+                        <el-pagination background layout="sizes, prev, pager, next, jumper" :total="0"
+                            :page-sizes="[10,20,50]" :page-size="10"></el-pagination>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ===== 上传弹窗 ===== -->
+        <div class="modal-overlay" id="uploadModal">
+            <div class="modal-content" style="width: 720px;">
+                <div class="modal-header red">
+                    <div class="flex items-center gap-2"><i class="ph ph-cloud-arrow-up"></i><span
+                            class="font-medium">上传文件</span></div>
+                    <button onclick="closeUploadModal()" class="hover:opacity-80"><i
+                            class="ph ph-xmark text-lg"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="step-indicator">
+                        <div class="step-item active" id="uploadStep1"><span class="step-num">1</span> 选择文件</div>
+                        <div class="step-item inactive" id="uploadStep2"><span class="step-num">2</span> 选择目标目录</div>
+                        <div class="step-item inactive" id="uploadStep3" style="border-radius: 0 8px 8px 0;"><span
+                                class="step-num">3</span> 上传进度</div>
+                    </div>
+                    <div id="uploadStep1Content">
+                        <div class="drop-zone p-12 text-center" id="modalDropZone"
+                            ondragover="handleModalDragOver(event)" ondragleave="handleModalDragLeave(event)"
+                            ondrop="handleModalDrop(event)" onclick="triggerModalFileInput()">
+                            <i class="ph ph-cloud-arrow-up text-5xl text-gray-300 mb-4"></i>
+                            <p class="text-gray-600 font-medium mb-1">拖拽文件或文件夹到此处</p>
+                            <p class="text-gray-400 text-sm mb-4">或点击选择文件</p>
+                            <div class="flex items-center justify-center text-xs text-gray-400" style="gap: 16px;">
+                                <span><i class="ph ph-check text-green-500" style="margin-right: 4px;"></i>
+                                    支持多文件批量上传</span>
+                                <span><i class="ph ph-check text-green-500" style="margin-right: 4px;"></i>
+                                    保留原始目录结构</span>
+                                <span><i class="ph ph-check text-green-500" style="margin-right: 4px;"></i>
+                                    上传后绑定元数据</span>
+                            </div>
+                        </div>
+                        <div id="uploadFileList" class="mt-4 space-y-2 hidden">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-500">待上传文件 (<span id="uploadFileCount">0</span>) · <span
+                                        id="uploadTotalSize">0 KB</span></span>
+                                <button onclick="clearUploadFiles()"
+                                    class="text-xs text-gray-400 hover:text-rose-500">清空列表</button>
+                            </div>
+                            <div id="uploadFileItems" class="max-h-48 overflow-y-auto space-y-1"></div>
+                        </div>
+                    </div>
+                    <div id="uploadStep2Content" class="hidden">
+                        <div class="mb-4">
+                            <label class="text-sm text-gray-600 mb-2 block">选择上传目标目录</label>
+                            <el-select v-model="uploadTargetFolder" placeholder="请选择目标目录" style="width: 100%;">
+                                <el-option v-for="folder in folderOptions" :key="folder.id" :label="folder.name"
+                                    :value="folder.id"></el-option>
+                            </el-select>
+                            <p class="text-xs text-gray-400 mt-2"><i class="ph ph-info-circle"
+                                    style="margin-right: 4px;"></i> 文件夹上传将保留原始目录结构</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="text-xs font-medium text-gray-500 mb-2">上传预览</div>
+                            <div id="uploadPreviewList"
+                                class="max-h-40 overflow-y-auto text-xs text-gray-600 space-y-1"></div>
+                        </div>
+                    </div>
+                    <div id="uploadStep3Content" class="hidden">
+                        <div class="space-y-3" id="uploadProgressList"></div>
+                        <div class="mt-4 text-center">
+                            <div class="text-sm text-gray-500 mb-2"><span id="uploadProgressText">准备上传...</span></div>
+                            <div class="progress-track max-w-md mx-auto">
+                                <div class="fill" id="uploadTotalProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <el-button onclick="closeUploadModal()">取消</el-button>
+                    <el-button id="uploadPrevBtn" onclick="uploadPrevStep()" class="hidden">上一步</el-button>
+                    <el-button id="uploadConfirmBtn" type="primary" onclick="uploadNextStep()"
+                        style="background: var(--life-red); border-color: var(--life-red);">下一步</el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 批量绑定弹窗 ===== -->
+        <div class="modal-overlay" id="bindModal">
+            <div class="modal-content" style="width: 680px;">
+                <div class="modal-header dark">
+                    <div class="flex items-center gap-2"><i class="ph ph-link"></i><span class="font-medium">批量绑定 (<span
+                                id="bindFileCount">0</span> 个文件)</span></div>
+                    <button onclick="closeBindModal()" class="hover:opacity-80"><i
+                            class="ph ph-xmark text-lg"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="dim-tab active" data-dim="patient" onclick="switchBindDim('patient')"><i
+                                class="ph ph-user"></i> 患者</div>
+                        <div class="dim-tab" data-dim="category" onclick="switchBindDim('category')"><i
+                                class="ph ph-folder-tree"></i> 文件分类</div>
+                        <div class="dim-tab" data-dim="vendor" onclick="switchBindDim('vendor')"><i
+                                class="ph ph-building"></i> 厂商</div>
+                    </div>
+                    <div id="bindDimPatient">
+                        <div class="search-wrapper mb-3"><i class="ph ph-magnifying-glass"></i><input type="text"
+                                class="search-input" placeholder="搜索患者姓名或编号..." id="bindPatientSearch"
+                                oninput="filterBindList('patient')"></div>
+                        <div class="select-list" id="bindPatientList"></div>
+                        <div class="mt-3 flex items-center text-xs text-gray-400" style="gap: 16px;">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox"
+                                    class="accent-rose-500" id="autoMatchPatient" checked> 智能识别：根据文件名自动匹配患者</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox"
+                                    class="accent-rose-500" id="groupByFolder"> 按文件夹分组：同一文件夹内文件绑定同一患者</label>
+                        </div>
+                    </div>
+                    <div id="bindDimCategory" class="hidden">
+                        <div class="search-wrapper mb-3"><i class="ph ph-magnifying-glass"></i><input type="text"
+                                class="search-input" placeholder="搜索分类..." id="bindCategorySearch"
+                                oninput="filterBindList('category')"></div>
+                        <div class="select-list" id="bindCategoryList"></div>
+                        <div class="mt-3 text-xs text-gray-400"><label
+                                class="flex items-center gap-2 cursor-pointer"><input type="checkbox"
+                                    class="accent-rose-500" id="autoDetectCategory" checked> 智能推荐：根据文件扩展名自动匹配分类</label>
+                        </div>
+                    </div>
+                    <div id="bindDimVendor" class="hidden">
+                        <div class="search-wrapper mb-3"><i class="ph ph-magnifying-glass"></i><input type="text"
+                                class="search-input" placeholder="搜索厂商..." id="bindVendorSearch"
+                                oninput="filterBindList('vendor')"></div>
+                        <div class="select-list" id="bindVendorList"></div>
+                    </div>
+                    <div class="bind-preview-box">
+                        <div class="text-xs font-medium text-gray-500 mb-2 flex items-center gap-2"><i
+                                class="ph ph-eye"></i> 绑定预览</div>
+                        <div id="bindPreview" class="max-h-32 overflow-y-auto text-xs text-gray-600 space-y-1"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <el-button onclick="closeBindModal()">取消</el-button>
+                    <el-button type="primary" onclick="applyBatchBind()"
+                        style="background: var(--life-red); border-color: var(--life-red);">应用到选中文件</el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 单文件绑定弹窗 ===== -->
+        <div class="modal-overlay" id="singleBindModal">
+            <div class="modal-content" style="width: 520px;">
+                <div class="modal-header red">
+                    <div class="flex items-center gap-2"><i class="ph ph-link"></i><span class="font-medium">绑定信息 -
+                            <span id="singleBindFileName" class="font-normal text-rose-200"></span></span></div>
+                    <button onclick="closeSingleBindModal()" class="hover:opacity-80"><i
+                            class="ph ph-xmark text-lg"></i></button>
+                </div>
+                <div class="modal-body space-y-4">
+                    <div><label class="text-xs text-gray-500 mb-1 block">关联患者</label><select id="singleBindPatient"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                            <option value="">请选择患者</option>
+                        </select></div>
+                    <div><label class="text-xs text-gray-500 mb-1 block">文件分类</label><select id="singleBindCategory"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                            <option value="">请选择分类</option>
+                        </select></div>
+                    <div id="singleBindVendorWrap"><label class="text-xs text-gray-500 mb-1 block">厂商 <span
+                                class="text-gray-300">(VCF文件必填)</span></label><select id="singleBindVendor"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                            <option value="">请选择厂商</option>
+                        </select></div>
+                    <div><label class="text-xs text-gray-500 mb-1 block">标签</label>
+                        <div class="flex flex-wrap gap-2" id="singleBindTags"></div>
+                    </div>
+                    <div class="text-xs text-gray-400 bg-blue-50 p-2 rounded"><i class="ph ph-info-circle"
+                            style="margin-right: 4px;"></i> 绑定到此文件夹的患者信息将自动继承到所有子目录和子文件</div>
+                </div>
+                <div class="modal-footer">
+                    <el-button onclick="closeSingleBindModal()">取消</el-button>
+                    <el-button type="primary" onclick="applySingleBind()"
+                        style="background: var(--life-red); border-color: var(--life-red);">确定</el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 文件夹绑定患者弹窗 ===== -->
+        <div class="modal-overlay" id="folderBindModal">
+            <div class="modal-content" style="width: 440px;">
+                <div class="modal-header dark">
+                    <div class="flex items-center gap-2"><i class="ph ph-user-plus"></i><span
+                            class="font-medium">绑定患者到文件夹</span></div>
+                    <button onclick="closeFolderBindModal()" class="hover:opacity-80"><i
+                            class="ph ph-xmark text-lg"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-sm text-gray-600 mb-4">文件夹 <strong id="folderBindName"></strong>
+                        绑定患者后，所有子文件夹和文件将自动继承该患者绑定。</p>
+                    <label class="text-xs text-gray-500 mb-1 block">选择患者</label>
+                    <select id="folderBindPatient" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+                        <option value="">请选择患者</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <el-button onclick="closeFolderBindModal()">取消</el-button>
+                    <el-button type="primary" onclick="applyFolderBind()"
+                        style="background: var(--life-red); border-color: var(--life-red);">确定绑定</el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== VCF解析确认弹窗 ===== -->
+        <div class="modal-overlay" id="parseConfirmModal">
+            <div class="confirm-dialog modal-content">
+                <div class="modal-header steel">
+                    <div class="flex items-center gap-2"><i class="ph ph-gear"></i><span class="font-medium">VCF
+                            解析确认</span></div>
+                    <button onclick="closeParseConfirmModal()" class="hover:opacity-80"><i
+                            class="ph ph-xmark text-lg"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div
+                        style="width: 64px; height: 64px; border-radius: 50%; background: var(--color-info-bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <i class="ph ph-file-code text-3xl text-blue-500"></i>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">即将解析 <strong id="parseConfirmFileName"></strong></p>
+                    <p class="text-xs text-gray-400 mb-2">厂商：<span id="parseConfirmVendor"
+                            class="font-medium text-gray-600"></span></p>
+                    <p class="text-xs text-gray-400">解析完成后可查看结果摘要和日志</p>
+                </div>
+                <div class="modal-footer" style="justify-content: center;">
+                    <el-button onclick="closeParseConfirmModal()">取消</el-button>
+                    <el-button type="primary" onclick="confirmParse()"
+                        style="background: var(--life-red); border-color: var(--life-red);">开始解析</el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== VCF解析日志弹窗 ===== -->
+        <div class="modal-overlay" id="parseLogModal">
+            <div class="modal-content" style="width: 600px;">
+                <div class="modal-header steel">
+                    <div class="flex items-center gap-2"><i class="ph ph-terminal"></i><span class="font-medium">VCF解析日志
+                            - <span id="parseLogFileName" class="font-normal text-gray-300"></span></span></div>
+                    <button onclick="closeParseLogModal()" class="hover:opacity-80"><i
+                            class="ph ph-xmark text-lg"></i></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="log-panel" id="parseLogContent"></div>
+                </div>
+                <div class="modal-footer" style="background: var(--qlg-50);"><el-button
+                        onclick="closeParseLogModal()">关闭</el-button></div>
+            </div>
+        </div>
+
+        <!-- ===== 右键菜单 ===== -->
+        <div class="context-menu" id="folderContextMenu">
+            <div class="context-menu-item" onclick="bindFolderToPatient()"><i class="ph ph-user-plus"
+                    style="color: var(--color-info);"></i> 绑定到患者</div>
+            <div class="context-menu-item" onclick="newSubFolder()"><i class="ph ph-folder-plus"
+                    style="color: #f59e0b;"></i> 新建子文件夹</div>
+            <div class="context-menu-item" onclick="renameFolder()"><i class="ph ph-pen"
+                    style="color: var(--dg-60);"></i>
+                重命名</div>
+            <div class="context-menu-divider"></div>
+            <div class="context-menu-item danger" onclick="deleteFolder()"><i class="ph ph-trash"></i> 删除</div>
+        </div>
+
+        <!-- ===== 上传队列浮动面板 ===== -->
+        <div class="upload-panel" id="uploadQueuePanel">
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="ph ph-cloud-arrow-up" style="color: var(--life-red);"></i>
+                    <span class="text-sm font-medium">上传队列</span>
+                    <span class="text-xs text-gray-400" id="queueStatus">0/0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="minimizeUploadPanel()" class="text-gray-400 hover:text-gray-600"><i
+                            class="ph ph-minus text-xs"></i></button>
+                    <button onclick="hideUploadPanel()" class="text-gray-400 hover:text-gray-600"><i
+                            class="ph ph-xmark text-xs"></i></button>
+                </div>
+            </div>
+            <div class="max-h-64 overflow-y-auto" id="uploadQueueList"></div>
+            <div class="p-3 border-t border-gray-100">
+                <el-button type="primary" onclick="hideUploadPanel()"
+                    style="width: 100%; background: var(--life-red); border-color: var(--life-red);">完成</el-button>
+            </div>
+        </div>
+
+        <!-- 隐藏的文件输入 -->
+        <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(event)">
+        <input type="file" id="modalFileInput" multiple webkitdirectory style="display:none"
+            onchange="handleModalFileSelect(event)">
+
+        <script src="file_upload_v2.data.js"></script>
+        <script src="file_upload_v2.js"></script>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            methods: {
+                handleNavbarNavigate: function (payload) {
+                    console.log('Navigate to:', payload.module, payload.sub);
+                },
+                handleUserCommand: function (command) {
+                    console.log('User command:', command);
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

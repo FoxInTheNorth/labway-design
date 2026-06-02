@@ -1,0 +1,1062 @@
+/* ===== CSS Variables ===== */
+:root {
+    --life-red: rgb(197, 40, 92);
+    --life-red-90: rgba(197, 40, 92, 0.9);
+    --life-red-10: rgba(197, 40, 92, 0.1);
+    --light-red: rgb(213, 133, 145);
+    --dark-gray: rgb(62, 58, 57);
+    --quality-gray: rgb(179, 179, 179);
+    --quality-light-gray: rgb(229, 229, 229);
+}
+
+body {
+    background-color: #f4f7f9;
+    font-family: "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans SC", sans-serif;
+    color: #334155;
+    margin: 0;
+}
+
+/* ===== Tab 导航 ===== */
+.page-tabs {
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 24px;
+    height: 44px;
+}
+
+.page-tab {
+    padding: 10px 20px;
+    font-size: 14px;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.page-tab:hover {
+    color: #374151;
+}
+
+.page-tab.active {
+    color: var(--life-red);
+    border-bottom-color: var(--life-red);
+    font-weight: 600;
+}
+
+/* ===== Hero Banner（图片衬底） ===== */
+.hero-banner {
+    background: url('herobanner背景图.png') center center / cover no-repeat;
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    transition: min-height 0.4s ease, padding 0.4s ease;
+}
+
+.hero-banner.collapsed {
+    min-height: 100px;
+}
+
+/* 深色叠加层，保证文字可读 */
+.hero-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(26, 31, 46, 0.82) 0%, rgba(45, 58, 75, 0.72) 40%, rgba(30, 41, 59, 0.78) 70%, rgba(15, 23, 42, 0.85) 100%);
+    z-index: 0;
+}
+
+.hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(197, 40, 92, 0.3), transparent);
+    z-index: 2;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 24px;
+    color: white;
+    text-align: left;
+    transition: padding 0.4s ease;
+}
+
+.hero-banner.collapsed .hero-content {
+    padding: 12px 24px 8px;
+}
+
+.hero-platform-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    transition: font-size 0.4s ease;
+}
+
+.hero-banner.collapsed .hero-platform-title {
+    font-size: 20px;
+}
+
+.hero-platform-title span {
+    color: var(--light-red);
+}
+
+.hero-slogan {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 16px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    transition: margin 0.3s ease;
+}
+
+.hero-banner.collapsed .hero-slogan {
+    display: none;
+}
+
+.hero-kpi-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    flex-wrap: wrap;
+}
+
+.hero-kpi-item {
+    text-align: left;
+    padding: 4px 18px;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-kpi-item:first-child {
+    border-left: none;
+    padding-left: 0;
+}
+
+.hero-kpi-item .kpi-num {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+    transition: font-size 0.4s ease;
+}
+
+.hero-banner.collapsed .hero-kpi-item .kpi-num {
+    font-size: 18px;
+}
+
+.hero-kpi-item .kpi-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 4px;
+}
+
+.hero-kpi-divider {
+    display: none;
+}
+
+/* ===== 个人欢迎 Banner ===== */
+.personal-banner {
+    background: linear-gradient(135deg, #2d3a4b 0%, #3d4a5b 100%);
+    position: relative;
+    overflow: hidden;
+    padding: 28px 0 24px;
+    color: white;
+}
+
+.personal-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(197, 40, 92, 0.15) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.personal-greeting {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    position: relative;
+}
+
+.personal-greeting span {
+    color: var(--light-red);
+}
+
+.personal-role {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+    position: relative;
+}
+
+/* ===== 快捷操作 ===== */
+.quick-action-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.quick-action-card:hover {
+    border-color: var(--life-red);
+    box-shadow: 0 2px 8px rgba(197, 40, 92, 0.1);
+    transform: translateY(-1px);
+}
+
+.quick-action-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* ===== 活动日志 ===== */
+.activity-timeline-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    position: relative;
+}
+
+.activity-timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 38px;
+    bottom: -10px;
+    width: 1px;
+    background: #e5e7eb;
+}
+
+.activity-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.activity-dot.config {
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.activity-dot.enroll {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.activity-dot.followup {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.activity-dot.data {
+    background: #f9f5ff;
+    color: #6941c6;
+}
+
+.activity-dot.member {
+    background: #fff8e5;
+    color: #b54708;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-content .action-text {
+    font-size: 13px;
+    color: #1f2937;
+    line-height: 1.5;
+}
+
+.activity-content .action-time {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+/* ===== 状态标签 ===== */
+.status-tag {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status-open {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.status-locked {
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.status-followup {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.status-closed {
+    background: #f2f4f7;
+    color: #667085;
+}
+
+/* ===== 待办 / 质量条 / 工具箱 ===== */
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+}
+
+.todo-item:last-child {
+    border-bottom: none;
+}
+
+.todo-item:hover {
+    background: #fafbfc;
+}
+
+.todo-badge {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.todo-badge.red {
+    background: #dc2626;
+}
+
+.todo-badge.orange {
+    background: #d97706;
+}
+
+.todo-badge.blue {
+    background: #2563eb;
+}
+
+.quality-bar {
+    height: 8px;
+    background: #f2f4f7;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.quality-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s;
+}
+
+.toolbox-item {
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.toolbox-item:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+}
+
+.toolbox-item i {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.chart-container {
+    width: 100%;
+    min-width: 0;
+    min-height: 256px;
+    overflow: hidden;
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-title i {
+    color: var(--life-red);
+    font-size: 18px;
+}
+
+/* ===== 人体图 + 部位分布 ===== */
+.body-image-wrapper {
+    position: relative;
+    width: 100px;
+    flex-shrink: 0;
+}
+
+.body-image-wrapper img {
+    width: 100px;
+    height: auto;
+    display: block;
+}
+
+.body-highlight-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--life-red);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-shadow: 0 0 8px rgba(197, 40, 92, 0.5);
+    pointer-events: none;
+}
+
+.body-highlight-dot.active {
+    opacity: 1;
+    animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+
+    0%,
+    100% {
+        box-shadow: 0 0 6px rgba(197, 40, 92, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 14px rgba(197, 40, 92, 0.7);
+    }
+}
+
+.body-highlight-label {
+    position: absolute;
+    font-size: 10px;
+    color: var(--life-red);
+    font-weight: 600;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+.body-highlight-label.active {
+    opacity: 1;
+}
+
+/* ===== WHO 行内分栏布局 ===== */
+.who-split-container {
+    display: flex;
+    gap: 24px;
+    min-height: 380px;
+    overflow: hidden;
+}
+
+.who-tree-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    transition: flex 0.35s ease;
+}
+
+.who-tree-pane.compressed {
+    flex: 0 0 58%;
+}
+
+.who-detail-pane {
+    flex: 0 0 0%;
+    overflow: hidden;
+    transition: flex 0.35s ease, opacity 0.3s ease;
+    opacity: 0;
+    min-width: 0;
+}
+
+.who-detail-pane.expanded {
+    flex: 0 0 42%;
+    opacity: 1;
+    overflow-y: auto;
+    max-height: 380px;
+}
+
+.who-detail-close-btn {
+    cursor: pointer;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #6b7280;
+    transition: all 0.15s;
+}
+
+.who-detail-close-btn:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.who-mini-chart {
+    height: 130px;
+    width: 100%;
+}
+
+/* ===== 队列小卡片 ===== */
+.cohort-mini-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cohort-mini-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.private-dataset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.private-dataset-row:last-child {
+    border-bottom: none;
+}
+
+/* ===== ElementUI 覆盖（页面专属） ===== */
+.el-button {
+    border-radius: 8px !important;
+}
+
+.el-input__inner,
+.el-select .el-input__inner {
+    border-radius: 8px !important;
+}
+
+/* ===== 搜索栏增强 ===== */
+.search-bar-container {
+    margin-bottom: 6px;
+}
+
+.search-bar-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0;
+}
+
+.search-tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.search-tab:hover {
+    color: #374151;
+}
+
+.search-tab.active {
+    color: var(--life-red);
+    border-bottom-color: var(--life-red);
+    font-weight: 600;
+}
+
+/* 基因位点搜索表单 */
+.gene-search-form {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.gene-search-form .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gene-search-form .field-label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.gene-search-form .field-input {
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    width: 180px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: white;
+}
+
+.gene-search-form .field-input:focus {
+    border-color: var(--life-red);
+    box-shadow: 0 0 0 2px rgba(197, 40, 92, 0.1);
+}
+
+.gene-search-form .field-input::placeholder {
+    color: #9ca3af;
+}
+
+/* 基因自动补全下拉 */
+.gene-autocomplete {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    z-index: 50;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 4px;
+}
+
+.gene-autocomplete-item {
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gene-autocomplete-item:hover {
+    background: #f9fafb;
+}
+
+.gene-autocomplete-item .gene-tag {
+    background: var(--life-red);
+    color: white;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* 自然语言搜索框 */
+.nl-search-input {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.nl-search-input:focus {
+    border-color: var(--life-red);
+    box-shadow: 0 0 0 3px rgba(197, 40, 92, 0.1);
+}
+
+.nl-search-input::placeholder {
+    color: #9ca3af;
+}
+
+/* 搜索按钮 */
+.search-btn {
+    background: var(--life-red);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.search-btn:hover {
+    background: #a01e48;
+}
+
+.search-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 搜索结果面板 */
+.search-results-panel {
+    margin-top: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    background: white;
+}
+
+.search-results-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fafbfc;
+}
+
+.search-results-header h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search-results-body {
+    padding: 16px 20px;
+}
+
+/* 基因搜索结果统计 */
+.gene-stats-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.gene-stat-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 12px 16px;
+    min-width: 120px;
+}
+
+.gene-stat-card .stat-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--life-red);
+}
+
+.gene-stat-card .stat-lbl {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+/* 基因搜索结果表格 */
+.gene-result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.gene-result-table th {
+    padding: 10px 12px;
+    text-align: left;
+    background: #f9fafb;
+    color: #374151;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 12px;
+}
+
+.gene-result-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #4b5563;
+}
+
+.gene-result-table tr:hover {
+    background: #fafbfc;
+}
+
+.gene-result-table .patient-id {
+    font-family: monospace;
+    color: var(--life-red);
+    font-weight: 500;
+}
+
+/* 自然语言回答区域 */
+.nl-answer-section {
+    margin-top: 16px;
+}
+
+.nl-question-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #f0f4ff;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.nl-question-display .q-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #3b82f6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.nl-question-display .q-text {
+    font-size: 14px;
+    color: #1e40af;
+    font-weight: 500;
+}
+
+.nl-answer-bubble {
+    padding: 16px 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    border-top-left-radius: 4px;
+    position: relative;
+}
+
+.nl-answer-bubble .answer-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #334155;
+}
+
+.nl-answer-bubble .answer-text strong {
+    color: var(--life-red);
+}
+
+.nl-answer-bubble .confidence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.nl-confidence-high {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.nl-confidence-medium {
+    background: #fff8e5;
+    color: #b54708;
+}
+
+/* 相关问题推荐 */
+.related-queries {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.related-queries .rq-label {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+}
+
+.related-queries .rq-item {
+    display: inline-block;
+    padding: 4px 10px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin: 2px 4px 2px 0;
+}
+
+.related-queries .rq-item:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+    background: rgba(197, 40, 92, 0.03);
+}
+
+/* 搜索推荐区（初始态） */
+.search-suggestions {
+    margin-top: 12px;
+    padding: 16px 20px;
+    background: #fafbfc;
+    border-radius: 10px;
+    border: 1px dashed #e5e7eb;
+}
+
+.search-suggestions .sg-section {
+    margin-bottom: 12px;
+}
+
+.search-suggestions .sg-section:last-child {
+    margin-bottom: 0;
+}
+
+.search-suggestions .sg-label {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.search-suggestions .sg-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.search-suggestions .sg-tag {
+    padding: 4px 10px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.search-suggestions .sg-tag:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+    background: rgba(197, 40, 92, 0.03);
+}
+
+.search-suggestions .sg-tag.gene {
+    border-color: var(--life-red);
+    color: var(--life-red);
+    background: rgba(197, 40, 92, 0.05);
+}
+
+/* 搜索加载动画 */
+.search-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.search-loading .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #e5e7eb;
+    border-top-color: var(--life-red);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* NL 模式下搜索结果图表 */
+.nl-chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.nl-mini-chart {
+    height: 140px;
+    width: 100%;
+}
+
+/* 导出按钮 */
+.export-btn {
+    padding: 4px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #6b7280;
+    background: white;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.export-btn:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+}

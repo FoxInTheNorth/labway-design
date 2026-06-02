@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway LMOD - 科研队列管理</title>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <link rel="stylesheet" href="cohort_v1.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div id="app">
+        <!-- ===== 顶部导航 ===== -->
+        <header class="app-header">
+            <div class="flex items-center" style="gap: 40px;">
+                <div class="app-logo text-xl font-bold">
+                    <span>Labway</span> LMOD
+                </div>
+                <nav class="el-menu--horizontal border-0" style="background: transparent;">
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">科研看板</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">数据集管理</span>
+                    <span class="el-menu-item is-active"
+                        style="color: white; cursor: pointer; border-bottom: 2px solid var(--life-red);">科研队列</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">系统配置</span>
+                </nav>
+            </div>
+            <div class="flex items-center" style="gap: 12px;">
+                <i class="ph ph-circle-question text-lg opacity-70"></i>
+                <div style="width: 1px; height: 24px; background: #555;"></div>
+                <span class="text-sm">临床科研中心</span>
+                <div
+                    style="width: 32px; height: 32px; border-radius: 50%; background: var(--life-red); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">
+                    AD</div>
+            </div>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-6 py-6">
+            <!-- ===== 页面标题与操作栏 ===== -->
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">科研队列</h1>
+                    <p class="text-sm text-gray-500 mt-1">管理临床研究队列，支持入组、随访与统计分析</p>
+                </div>
+                <el-button type="primary" icon="el-icon-plus"
+                    style="background: var(--life-red); border-color: var(--life-red);" @click="showCreateDialog">
+                    新建队列
+                </el-button>
+            </div>
+
+            <!-- ===== 筛选栏 ===== -->
+            <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+                <div class="flex items-center gap-4 flex-wrap">
+                    <el-select v-model="filterStatus" placeholder="队列状态" clearable style="width: 140px;">
+                        <el-option label="开放入组中" value="open"></el-option>
+                        <el-option label="已锁定" value="locked"></el-option>
+                        <el-option label="随访中" value="followup"></el-option>
+                        <el-option label="已关闭" value="closed"></el-option>
+                    </el-select>
+                    <el-select v-model="filterType" placeholder="研究类型" clearable style="width: 140px;">
+                        <el-option label="观察性研究" value="observational"></el-option>
+                        <el-option label="实验性研究" value="experimental"></el-option>
+                        <el-option label="登记研究" value="registry"></el-option>
+                    </el-select>
+                    <el-input v-model="searchKeyword" placeholder="搜索队列名称" style="width: 240px;" clearable></el-input>
+                    <el-button type="default" icon="el-icon-search">搜索</el-button>
+                    <el-button type="text" icon="el-icon-refresh">重置</el-button>
+                </div>
+            </div>
+
+            <!-- ===== 统计卡片 ===== -->
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <div class="text-sm text-gray-500 mb-1">全部队列</div>
+                    <div class="text-2xl font-bold text-gray-800">12</div>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <div class="text-sm text-gray-500 mb-1">开放入组中</div>
+                    <div class="text-2xl font-bold text-green-600">5</div>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <div class="text-sm text-gray-500 mb-1">已锁定</div>
+                    <div class="text-2xl font-bold text-blue-600">4</div>
+                </div>
+                <div class="bg-white rounded-lg border border-gray-200 p-4">
+                    <div class="text-sm text-gray-500 mb-1">总入组人数</div>
+                    <div class="text-2xl font-bold text-gray-800">3,247</div>
+                </div>
+            </div>
+
+            <!-- ===== 队列列表 ===== -->
+            <div class="grid grid-cols-3 gap-4">
+                <div v-for="cohort in cohorts" :key="cohort.id"
+                    class="cohort-card bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="font-semibold text-gray-800 text-base">{{ cohort.name }}</div>
+                                <div class="text-xs text-gray-400 mt-0.5">{{ cohort.createTime }} · {{ cohort.owner }}
+                                </div>
+                            </div>
+                            <span class="status-tag" :class="'status-' + cohort.status">
+                                {{ cohort.statusText }}
+                            </span>
+                        </div>
+
+                        <div class="text-xs text-gray-500 mb-4 line-clamp-2" style="height: 32px;">
+                            {{ cohort.description }}
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
+                                <span>入组进度</span>
+                                <span>{{ cohort.currentCount }} / {{ cohort.targetCount }}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="fill"
+                                    :style="{ width: (cohort.currentCount / cohort.targetCount * 100) + '%' }"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <span><i class="ph ph-users mr-1"></i> {{ cohort.currentCount }} 人</span>
+                            <span class="text-gray-300">|</span>
+                            <span><i class="ph ph-calendar mr-1"></i> 随访至 {{ cohort.followupEnd }}</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-100 px-5 py-3 bg-gray-50 flex items-center justify-between">
+                        <el-button size="mini" type="text" @click="openCohort(cohort)">进入队列</el-button>
+                        <el-dropdown size="mini">
+                            <span class="el-dropdown-link">
+                                <i class="el-icon-more"></i>
+                            </span>
+                            <el-dropdown-menu slot="dropdown">
+                                <el-dropdown-item>编辑设置</el-dropdown-item>
+                                <el-dropdown-item>成员管理</el-dropdown-item>
+                                <el-dropdown-item divided @click.native="lockCohort(cohort)"
+                                    v-if="cohort.status === 'open'">锁定数据</el-dropdown-item>
+                                <el-dropdown-item divided class="text-red-500">归档队列</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </el-dropdown>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 分页 ===== -->
+            <div class="flex items-center justify-between mt-6">
+                <span class="text-sm text-gray-500">共 <strong>12</strong> 个队列</span>
+                <el-pagination background layout="prev, pager, next" :total="12" :page-size="12"></el-pagination>
+            </div>
+        </div>
+
+        <!-- ===== 新建队列弹窗 ===== -->
+        <el-dialog title="新建科研队列" :visible.sync="createDialogVisible" width="640px" @close="resetCreateForm">
+            <el-form :model="createForm" label-width="100px">
+                <el-form-item label="队列名称" required>
+                    <el-input v-model="createForm.name" placeholder="请输入队列名称"></el-input>
+                </el-form-item>
+                <el-form-item label="研究类型" required>
+                    <el-select v-model="createForm.type" placeholder="请选择研究类型" style="width: 100%;">
+                        <el-option label="观察性研究" value="observational"></el-option>
+                        <el-option label="实验性研究" value="experimental"></el-option>
+                        <el-option label="登记研究" value="registry"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="数据来源">
+                    <el-radio-group v-model="createForm.source">
+                        <el-radio label="dataset">从动态数据集导入</el-radio>
+                        <el-radio label="copy">从现有队列复制</el-radio>
+                        <el-radio label="empty">创建空队列</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item label="目标样本量">
+                    <el-input-number v-model="createForm.targetCount" :min="1" style="width: 100%;"></el-input-number>
+                </el-form-item>
+                <el-form-item label="队列描述">
+                    <el-input type="textarea" :rows="3" v-model="createForm.description"
+                        placeholder="描述研究背景与目的"></el-input>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                <el-button @click="createDialogVisible = false">取消</el-button>
+                <el-button type="primary" style="background: var(--life-red); border-color: var(--life-red);"
+                    @click="createCohort">创建队列</el-button>
+            </span>
+        </el-dialog>
+
+        <!-- ===== 锁定确认弹窗 ===== -->
+        <el-dialog title="锁定队列数据" :visible.sync="lockDialogVisible" width="520px">
+            <div class="text-center py-4">
+                <div
+                    style="width: 64px; height: 64px; border-radius: 50%; background: #fff1f0; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                    <i class="ph ph-lock text-3xl" style="color: var(--life-red);"></i>
+                </div>
+                <p class="text-gray-800 font-medium mb-2">确认锁定当前队列数据？</p>
+                <p class="text-sm text-gray-500 mb-4">
+                    锁定后将生成当前时点的完整数据快照，基线数据不再随源系统更新。<br>
+                    锁定操作可以撤销，但会留下永久审计记录。
+                </p>
+            </div>
+            <span slot="footer" class="dialog-footer">
+                <el-button @click="lockDialogVisible = false">取消</el-button>
+                <el-button type="primary" style="background: var(--life-red); border-color: var(--life-red);"
+                    @click="confirmLock">确认锁定</el-button>
+            </span>
+        </el-dialog>
+    </div>
+
+    <script src="cohort_v1.data.js"></script>
+    <script src="cohort_v1.js"></script>
+</body>
+</html>

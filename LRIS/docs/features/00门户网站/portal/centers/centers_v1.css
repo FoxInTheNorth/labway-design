@@ -1,0 +1,231 @@
+/* ========== 中心设置页面样式 ========== */
+.page-centers {
+    padding-top: 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========== 中心网格 ========== */
+.centers-grid-section {
+    background-color: #fafafa;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.centers-grid-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 40px;
+}
+
+.centers-grid-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.centers-grid-subtitle {
+    font-size: 15px;
+    color: #909399;
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.centers-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+
+.center-card {
+    position: relative;
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    aspect-ratio: 4 / 3;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.center-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.center-card.active {
+    outline: 3px solid #555555;
+    outline-offset: 2px;
+}
+
+.center-card-image {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.center-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.center-card-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 12px 12px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+    color: #ffffff;
+}
+
+.center-card-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.center-card-name {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 13px;
+    color: #ffffff;
+    margin-bottom: 4px;
+    line-height: 1.3;
+}
+
+.center-card-summary {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ========== 中心详情 ========== */
+.center-detail-section {
+    flex: 1;
+}
+
+.center-detail-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px;
+}
+
+.detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.detail-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background-color: rgba(85, 85, 85, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.detail-icon i {
+    font-size: 32px;
+    color: #555555;
+}
+
+.detail-title-area {
+    flex: 1;
+}
+
+.detail-name {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 26px;
+    color: #303133;
+    margin-bottom: 8px;
+}
+
+.detail-summary {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 15px;
+    color: #606266;
+    line-height: 1.6;
+}
+
+.detail-body {
+    line-height: 1.8;
+}
+
+.detail-desc {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 15px;
+    color: #303133;
+    line-height: 2;
+    margin-bottom: 28px;
+    text-indent: 2em;
+}
+
+.detail-highlights {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.detail-highlight {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    background-color: #fafafa;
+    border-radius: 8px;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+    color: #303133;
+    border: 1px solid #f0f0f0;
+}
+
+.detail-highlight i {
+    color: #555555;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 1024px) {
+    .centers-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .detail-highlights {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .centers-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .detail-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .detail-highlights {
+        grid-template-columns: 1fr;
+    }
+}

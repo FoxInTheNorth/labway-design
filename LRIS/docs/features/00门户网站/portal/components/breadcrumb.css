@@ -1,0 +1,38 @@
+/* ========== 面包屑导航 ========== */
+.portal-breadcrumb {
+    background-color: #fafafa;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 14px 40px;
+    margin-top: 60px;
+}
+
+.portal-breadcrumb-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+}
+
+.portal-breadcrumb-item {
+    color: #909399;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.portal-breadcrumb-item:hover {
+    color: #c5285c;
+}
+
+.portal-breadcrumb-separator {
+    color: #b3b3b3;
+    font-size: 12px;
+    user-select: none;
+}
+
+.portal-breadcrumb-current {
+    color: #303133;
+    font-weight: 500;
+}

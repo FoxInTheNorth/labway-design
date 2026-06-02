@@ -1,0 +1,2463 @@
+/* ===== 基础 ===== */
+body {
+    background-color: #f4f7f9;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #334155;
+    margin: 0;
+}
+
+/* ===== 品牌色变量 ===== */
+:root {
+    --life-red: #c5285c;
+    --deep-gray: #3e3a39;
+    --quality-gray: #b3b3b3;
+    --quality-light-gray: #e5e5e5;
+
+    /* 生命红色阶 90%-10%（基于 #c5285c 与白混合） */
+    --lr-90: #c5285c;
+    --lr-80: #d25279;
+    --lr-70: #de7c96;
+    --lr-60: #d58591;
+    --lr-50: #e897a6;
+    --lr-40: #eeb1bc;
+    --lr-30: #f3cbd2;
+    --lr-20: #f9dfe7;
+    --lr-10: #fdf2f4;
+    --lr-05: #fef9fb;
+
+    /* 深空灰色阶 */
+    --dg-90: #3e3a39;
+    --dg-80: #5a5655;
+    --dg-70: #767271;
+    --dg-60: #8f8b8a;
+    --dg-50: #a8a5a4;
+    --dg-40: #bfbcbd;
+    --dg-30: #d5d3d3;
+    --dg-20: #eceaea;
+    --dg-10: #f5f5f5;
+
+    /* 品质浅灰色阶 */
+    --qlg-90: #e5e5e5;
+    --qlg-80: #ececec;
+    --qlg-70: #f1f1f1;
+    --qlg-60: #f4f4f4;
+    --qlg-50: #f8f8f8;
+    --qlg-40: #fafafa;
+    --qlg-30: #fcfcfc;
+    --qlg-20: #fdfdfd;
+
+    /* 功能色 */
+    --color-success: #22a55d;
+    --color-success-bg: #f0fdf4;
+    --color-success-border: #86efac;
+    --color-warning: #d97706;
+    --color-warning-bg: #fef3c7;
+    --color-info: #3b82f6;
+    --color-info-bg: #eff6ff;
+    --color-danger: #dc2626;
+    --color-danger-bg: #fef2f2;
+}
+
+/* ===== 顶部导航 ===== */
+.app-header {
+    background: linear-gradient(135deg, var(--deep-gray) 0%, #2d3a4b 100%);
+    color: white;
+    padding: 0 32px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.app-logo span {
+    color: var(--life-red);
+    font-weight: 700;
+}
+
+/* ===== 文件夹树 ===== */
+.folder-node {
+    padding: 7px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    position: relative;
+    user-select: none;
+}
+
+.folder-node:hover {
+    background: var(--dg-10);
+}
+
+.folder-node.active {
+    background: var(--lr-10);
+    color: var(--life-red);
+    font-weight: 500;
+}
+
+.folder-node .folder-icon {
+    color: #f59e0b;
+    flex-shrink: 0;
+}
+
+.folder-node.active .folder-icon {
+    color: var(--life-red);
+}
+
+.folder-children {
+    padding-left: 16px;
+}
+
+.folder-toggle {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--dg-50);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+
+.folder-toggle.expanded {
+    transform: rotate(90deg);
+}
+
+/* ===== 患者绑定标签 ===== */
+.patient-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.patient-badge.direct {
+    background: var(--color-info-bg);
+    color: var(--color-info);
+}
+
+.patient-badge.inherited {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+    border: 1px dashed var(--color-success-border);
+}
+
+/* ===== 拖拽上传区 ===== */
+.drop-zone {
+    border: 2px dashed var(--dg-40);
+    border-radius: 12px;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.drop-zone:hover,
+.drop-zone.dragover {
+    border-color: var(--life-red);
+    background: var(--lr-10);
+}
+
+.drop-zone.dragover {
+    transform: scale(1.01);
+    box-shadow: 0 0 24px rgba(197, 40, 92, 0.12);
+}
+
+/* ===== 文件表格 ===== */
+.file-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.file-table thead th {
+    background: var(--lr-05);
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dg-60);
+    text-align: left;
+    border-bottom: 1px solid var(--lr-20);
+    white-space: nowrap;
+}
+
+.file-table tbody td {
+    padding: 10px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--dg-10);
+    vertical-align: middle;
+}
+
+.file-table tbody tr:hover {
+    background: var(--qlg-50);
+}
+
+.file-table tbody tr.selected {
+    background: var(--lr-10);
+}
+
+/* ===== 状态标签 ===== */
+.status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.status-tag.pending {
+    background: var(--dg-10);
+    color: var(--dg-60);
+}
+
+.status-tag.bound {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.status-tag.parsing {
+    background: var(--color-info-bg);
+    color: var(--color-info);
+}
+
+.status-tag.parsed {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.status-tag.error {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+/* ===== FASTQ 配对标识 ===== */
+.pair-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    background: #ede9fe;
+    color: #7c3aed;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.pair-badge.unpaired {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
+/* ===== 操作按钮 ===== */
+.action-btn {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    background: transparent;
+    color: var(--dg-60);
+}
+
+.action-btn:hover {
+    background: var(--dg-10);
+}
+
+.action-btn.danger {
+    color: var(--color-danger);
+}
+
+.action-btn.danger:hover {
+    background: var(--color-danger-bg);
+}
+
+.action-btn.primary {
+    color: var(--life-red);
+}
+
+.action-btn.primary:hover {
+    background: #fef2f2;
+}
+
+/* ===== 批量操作栏 ===== */
+.batch-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: linear-gradient(135deg, var(--deep-gray), #3d4a5b);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    margin-bottom: 12px;
+}
+
+/* ===== 弹窗 ===== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    max-height: 85vh;
+    overflow: hidden;
+    transform: translateY(20px);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+}
+
+.modal-overlay.show .modal-content {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+}
+
+.modal-header {
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header.red {
+    background: linear-gradient(135deg, var(--life-red), #e84670);
+}
+
+.modal-header.dark {
+    background: linear-gradient(135deg, var(--deep-gray), #3d4a5b);
+}
+
+.modal-header.steel {
+    background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--dg-10);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ===== 维度切换 ===== */
+.dim-tab {
+    padding: 8px 20px;
+    border: 1px solid var(--dg-30);
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dim-tab:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+}
+
+.dim-tab.active {
+    background: var(--life-red);
+    border-color: var(--life-red);
+    color: white;
+}
+
+/* ===== 选择列表 ===== */
+.select-list {
+    border: 1px solid var(--dg-30);
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.select-list-item {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 13px;
+    border-bottom: 1px solid #f8fafc;
+}
+
+.select-list-item:last-child {
+    border-bottom: none;
+}
+
+.select-list-item:hover {
+    background: #f8fafc;
+}
+
+.select-list-item.selected {
+    background: #fef2f2;
+}
+
+/* ===== 复选框 ===== */
+.ck-box {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--dg-40);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.ck-box.checked {
+    background: var(--life-red);
+    border-color: var(--life-red);
+}
+
+.ck-box i {
+    font-size: 9px;
+    color: white;
+    opacity: 0;
+}
+
+.ck-box.checked i {
+    opacity: 1;
+}
+
+/* ===== 搜索框 ===== */
+.search-input {
+    padding: 8px 12px 8px 34px;
+    border: 1px solid var(--dg-30);
+    border-radius: 8px;
+    font-size: 13px;
+    width: 100%;
+    transition: all 0.2s;
+    background: var(--qlg-40);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--life-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(197, 40, 92, 0.1);
+}
+
+.el-button {
+    border-radius: 8px !important;
+    height: 34px !important;
+    line-height: 32px !important;
+    padding: 0 15px !important;
+}
+
+.el-button--mini {
+    height: 28px !important;
+    line-height: 26px !important;
+    padding: 0 10px !important;
+}
+
+.el-select {
+    height: 34px !important;
+}
+
+.el-select .el-input__inner {
+    height: 34px !important;
+    line-height: 34px !important;
+}
+
+/* ===== Element UI 分页器样式统一 ===== */
+.el-pagination button:hover {
+    color: var(--life-red) !important;
+}
+
+.el-pagination .btn-prev:hover,
+.el-pagination .btn-next:hover {
+    color: var(--life-red) !important;
+}
+
+.el-pagination.is-background .el-pager li:not(.disabled).active {
+    background-color: var(--life-red) !important;
+}
+
+.el-pagination.is-background .el-pager li:not(.disabled):hover {
+    color: var(--life-red) !important;
+}
+
+.el-pagination .el-select .el-input.is-focus .el-input__inner {
+    border-color: var(--life-red) !important;
+}
+
+.el-pagination__jump input:focus {
+    border-color: var(--life-red) !important;
+}
+
+.ck-box {
+    border-radius: 8px !important;
+}
+
+.search-wrapper {
+    position: relative;
+}
+
+.search-wrapper i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--dg-50);
+    font-size: 13px;
+}
+
+/* ===== 容量指示 ===== */
+.capacity-bar {
+    height: 6px;
+    background: var(--dg-30);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.capacity-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-success), #34d399);
+    border-radius: 3px;
+}
+
+/* ===== 进度条 ===== */
+.progress-track {
+    height: 4px;
+    background: var(--dg-30);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-track .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--life-red), #f43f5e);
+    border-radius: 2px;
+    transition: width 0.3s;
+}
+
+.progress-track .fill.done {
+    background: var(--color-success);
+}
+
+/* ===== 上传队列面板 ===== */
+.upload-panel {
+    position: fixed;
+    bottom: 0;
+    right: 24px;
+    width: 400px;
+    background: white;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+    z-index: 100;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+}
+
+.upload-panel.show {
+    transform: translateY(0);
+}
+
+/* ===== 右键菜单 ===== */
+.context-menu {
+    position: fixed;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    z-index: 300;
+    min-width: 180px;
+    padding: 6px;
+    display: none;
+}
+
+.context-menu.show {
+    display: block;
+}
+
+.context-menu-item {
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+}
+
+.context-menu-item:hover {
+    background: var(--dg-10);
+}
+
+.context-menu-item.danger {
+    color: var(--color-danger);
+}
+
+.context-menu-divider {
+    height: 1px;
+    background: var(--dg-10);
+    margin: 4px 0;
+}
+
+/* ===== 工具提示 ===== */
+.tooltip {
+    position: relative;
+}
+
+.tooltip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    margin-bottom: 4px;
+}
+
+.tooltip:hover::after {
+    opacity: 1;
+}
+
+/* ===== 解析日志 ===== */
+.log-panel {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.log-line {
+    display: flex;
+    gap: 8px;
+}
+
+.log-time {
+    color: #64748b;
+}
+
+.log-info {
+    color: #38bdf8;
+}
+
+.log-success {
+    color: #34d399;
+}
+
+.log-error {
+    color: #f87171;
+}
+
+/* ===== 步骤指示器 ===== */
+.step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 24px;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.step-item.active {
+    background: var(--life-red);
+    color: white;
+    border-radius: 8px 0 0 8px;
+}
+
+.step-item.done {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.step-item.inactive {
+    background: #f1f5f9;
+    color: #94a3b8;
+}
+
+.step-item:last-child.active {
+    border-radius: 8px;
+}
+
+.step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.step-item.active .step-num {
+    background: white;
+    color: var(--life-red);
+}
+
+.step-item.done .step-num {
+    background: #16a34a;
+    color: white;
+}
+
+.step-item.inactive .step-num {
+    background: #cbd5e1;
+    color: white;
+}
+
+/* ===== 绑定预览 ===== */
+.bind-preview-box {
+    background: var(--qlg-50);
+    border: 1px solid var(--dg-30);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 16px;
+}
+
+/* ===== VCF解析确认弹窗 ===== */
+.confirm-dialog {
+    background: white;
+    border-radius: 12px;
+    width: 480px;
+    overflow: hidden;
+}
+
+.confirm-dialog .modal-body {
+    text-align: center;
+    padding: 32px 24px;
+}
+
+/* ===== 动画 ===== */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide-up {
+    animation: slideUp 0.3s ease forwards;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* ===== 文件路径标签 ===== */
+.file-path {
+    font-size: 10px;
+    color: #94a3b8;
+    font-family: 'Courier New', monospace;
+}
+
+/* ===== 标签 ===== */
+.tag-chip {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--dg-30);
+    transition: all 0.15s;
+}
+
+.tag-chip:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+}
+
+.tag-chip.selected {
+    background: var(--life-red);
+    border-color: var(--life-red);
+    color: white;
+}
+
+/* ===== 工具提示标签 ===== */
+.inherit-tip {
+    font-size: 10px;
+    color: #94a3b8;
+    background: #f0fdf4;
+    border: 1px dashed #86efac;
+    padding: 1px 6px;
+    border-radius: 8px;
+}
+
+</style></head><body class="pb-10"><div id="app">< !--=====顶部导航=====--><header class="app-header"><div class="flex items-center" style="gap: 40px;"><div class="app-logo text-xl font-bold"><span>Labway</span>LMOD </div><nav class="el-menu--horizontal border-0" style="background: transparent;"><span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">科研看板</span><span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">数据集管理</span><span class="el-menu-item is-active"
+style="color: white; cursor: pointer; border-bottom: 2px solid var(--life-red);">文件管理</span><span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">系统配置</span></nav></div><div class="flex items-center" style="gap: 12px;"><i class="ph ph-circle-question text-lg opacity-70"></i><div style="width: 1px; height: 24px; background: #555;"></div><span class="text-sm">临床科研中心</span><div style="width: 32px; height: 32px; border-radius: 50%; background: var(--life-red); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">AD</div></div></header><div class="flex" style="height: calc(100vh - 52px);">< !--=====左侧文件夹树=====--><aside class="bg-white border-r border-gray-200 flex flex-col flex-shrink-0" style="width: 260px;"><div class="p-4 border-b border-gray-100"><el-button type="default" icon="el-icon-folder-add" onclick="showNewFolderDialog()"
+style="width: 100%; border-style: dashed;">新建文件夹</el-button></div><div class="flex-1 overflow-y-auto p-3 space-y-1" id="folderTree"></div><div class="p-4 border-t border-gray-100"><div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>容量使用</span><span class="font-medium text-gray-600">1.93GB / 400GB</span></div><div class="capacity-bar"><div class="fill" style="width: 0.5%"></div></div></div></aside>< !--=====右侧主内容区=====--><main class="flex-1 flex flex-col overflow-hidden">< !-- 搜索栏 --><div class="bg-white border-b border-gray-200 px-6 py-3"><div class="flex items-center justify-end" style="gap: 10px;"><div class="search-wrapper"><i class="ph ph-magnifying-glass"></i><input type="text" class="search-input" style="width: 180px;" placeholder="文件名"
+id="searchName"></div><div class="search-wrapper"><i class="ph ph-magnifying-glass"></i><input type="text" class="search-input" style="width: 120px;" placeholder="标签"
+id="searchTag"></div><div class="search-wrapper"><i class="ph ph-magnifying-glass"></i><input type="text" class="search-input" style="width: 120px;" placeholder="患者"
+id="searchPatient"></div><el-button type="primary" icon="el-icon-search" onclick="searchFiles()"
+style="background: var(--life-red); border-color: var(--life-red);">搜索</el-button><el-button icon="el-icon-refresh" onclick="resetSearch()">重置</el-button></div></div>< !-- 操作栏 --><div class="px-6 py-3 flex items-center justify-between"><div class="flex items-center" style="gap: 10px;"><el-button type="primary" icon="el-icon-upload2"@click="showUploadModal"
+style="background: var(--life-red); border-color: var(--life-red);">上传</el-button><el-button icon="el-icon-delete"@click="showRecycleBin">回收站</el-button><el-button icon="el-icon-time"@click="showUploadHistory">上传记录</el-button><el-button icon="el-icon-price-tag"@click="showTagManager">文件标签管理</el-button></div><div class="text-xs text-gray-400 flex items-center gap-2"><span>容量使用</span><span class="font-medium text-gray-600">1.93GB/400GB</span><i class="ph ph-circle-info text-gray-300"></i></div></div>< !-- 批量操作栏 --><div id="batchBar" class="mx-6 batch-bar hidden"><span class="text-sm">已选 <strong id="selectedCount">0</strong>个文件</span><div style="width: 1px; height: 20px; background: #555;"></div><el-button size="regular" type="text" style="color: white;" icon="el-icon-user"
+onclick="openBatchBindModal('patient')">绑定患者</el-button><el-button size="regular" type="text" style="color: white;" icon="el-icon-folder"
+onclick="openBatchBindModal('category')">绑定分类</el-button><el-button size="regular" type="text" style="color: white;" icon="el-icon-office-building"
+onclick="openBatchBindModal('vendor')">绑定厂商</el-button><el-button size="regular" type="text" style="color: white;" icon="el-icon-setting"
+onclick="batchParseVCF()">解析VCF</el-button><el-button size="regular" type="text" style="color: white;" icon="el-icon-delete"
+onclick="batchDelete()">删除</el-button><el-button size="regular" type="text" style="color: #aaa; margin-left: auto;" icon="el-icon-close"
+onclick="clearSelection()">取消选择</el-button></div>< !-- 文件列表区 --><div class="flex-1 overflow-auto px-6 pb-4">< !-- 拖拽上传区 --><div id="dropZone" class="drop-zone p-8 text-center mb-4 hidden" ondragover="handleDragOver(event)"
+ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" onclick="triggerFileInput()"><i class="ph ph-cloud-arrow-up text-4xl text-gray-300 mb-3"></i><p class="text-gray-500 text-sm">拖拽文件或文件夹到此处上传</p><p class="text-gray-400 text-xs mt-1">支持多文件批量上传，保留原始目录结构</p><p class="text-gray-400 text-xs mt-1">上传后可批量绑定患者、文件分类和厂商信息</p></div>< !-- 文件表格 --><div class="bg-white rounded-lg border border-gray-200 overflow-hidden"><table class="file-table"><thead><tr><th style="width:40px"><div class="ck-box" id="selectAllBox" onclick="toggleSelectAll()"><i class="ph ph-check"></i></div></th><th>文件名</th><th>文件格式</th><th>文件大小</th><th>标签</th><th>来源</th><th>文件分类</th><th>关联患者</th><th>厂商</th><th>状态</th><th>操作</th></tr></thead><tbody id="fileTableBody"></tbody></table>< !-- 空状态 --><div id="emptyState" class="hidden py-16 text-center"><i class="ph ph-folder-open text-5xl text-gray-200 mb-4"></i><p class="text-gray-400 text-sm mb-2">当前文件夹为空</p><p class="text-gray-300 text-xs mb-4">拖拽文件到此处，或点击上传按钮</p><el-button type="primary" icon="el-icon-upload2" onclick="showUploadModal()"
+style="background: var(--life-red); border-color: var(--life-red);">上传文件</el-button></div></div>< !-- 分页 --><div class="flex items-center justify-between mt-4 text-sm text-gray-500"><span>共 <strong id="totalCount">0</strong>条</span><div class="flex items-center" style="gap: 12px;"><select class="border border-gray-200 rounded px-2 py-1 text-xs"><option>10条/页</option><option>20条/页</option><option>50条/页</option></select><div class="flex items-center gap-1"><button class="w-7 h-7 rounded border border-gray-200 flex items-center justify-center hover:bg-gray-50"><i class="ph ph-chevron-left text-xs"></i></button><button class="w-7 h-7 rounded text-white flex items-center justify-center text-xs"
+style="background: var(--life-red);">1</button><button class="w-7 h-7 rounded border border-gray-200 flex items-center justify-center hover:bg-gray-50"><i class="ph ph-chevron-right text-xs"></i></button></div><span class="text-xs">前往 <input type="text"
+class="w-8 h-6 border border-gray-200 rounded text-center text-xs" value="1">页</span></div></div></div></main></div>< !--=====上传弹窗=====--><div class="modal-overlay" id="uploadModal"><div class="modal-content" style="width: 720px;"><div class="modal-header red"><div class="flex items-center gap-2"><i class="ph ph-cloud-arrow-up"></i><span class="font-medium">上传文件</span></div><button onclick="closeUploadModal()" class="hover:opacity-80"><i class="ph ph-xmark text-lg"></i></button></div><div class="modal-body">< !-- 步骤指示器 --><div class="step-indicator"><div class="step-item active" id="uploadStep1"><span class="step-num">1</span>选择文件 </div><div class="step-item inactive" id="uploadStep2"><span class="step-num">2</span>选择目标目录 </div><div class="step-item inactive" id="uploadStep3" style="border-radius: 0 8px 8px 0;"><span class="step-num">3</span>上传进度 </div></div>< !-- Step 1: 选择文件 --><div id="uploadStep1Content"><div class="drop-zone p-12 text-center" id="modalDropZone"
+ondragover="handleModalDragOver(event)" ondragleave="handleModalDragLeave(event)"
+ondrop="handleModalDrop(event)" onclick="triggerModalFileInput()"><i class="ph ph-cloud-arrow-up text-5xl text-gray-300 mb-4"></i><p class="text-gray-600 font-medium mb-1">拖拽文件或文件夹到此处</p><p class="text-gray-400 text-sm mb-4">或点击选择文件</p><div class="flex items-center justify-center text-xs text-gray-400" style="gap: 16px;"><span><i class="ph ph-check text-green-500" style="margin-right: 4px;"></i>支持多文件批量上传</span><span><i class="ph ph-check text-green-500" style="margin-right: 4px;"></i>保留原始目录结构</span><span><i class="ph ph-check text-green-500" style="margin-right: 4px;"></i>上传后绑定元数据</span></div></div>< !-- 已选文件列表 --><div id="uploadFileList" class="mt-4 space-y-2 hidden"><div class="flex items-center justify-between mb-2"><span class="text-sm text-gray-500">待上传文件 (<span id="uploadFileCount" >0</span>) · <span id="uploadTotalSize">0 KB</span></span><button onclick="clearUploadFiles()"
+class="text-xs text-gray-400 hover:text-rose-500">清空列表</button></div><div id="uploadFileItems" class="max-h-48 overflow-y-auto space-y-1"></div></div></div>< !-- Step 2: 选择目标目录 --><div id="uploadStep2Content" class="hidden"><div class="mb-4"><label class="text-sm text-gray-600 mb-2 block">选择上传目标目录</label><el-select v-model="uploadTargetFolder" placeholder="请选择目标目录" style="width: 100%;"><el-option v-for="folder in folderOptions" :key="folder.id" :label="folder.name"
+:value="folder.id"></el-option></el-select><p class="text-xs text-gray-400 mt-2"><i class="ph ph-info-circle" style="margin-right: 4px;"></i>文件夹上传将保留原始目录结构 </p></div><div class="bg-gray-50 rounded-lg p-4"><div class="text-xs font-medium text-gray-500 mb-2">上传预览</div><div id="uploadPreviewList"
+class="max-h-40 overflow-y-auto text-xs text-gray-600 space-y-1"></div></div></div>< !-- Step 3: 上传进度 --><div id="uploadStep3Content" class="hidden"><div class="space-y-3" id="uploadProgressList"></div><div class="mt-4 text-center"><div class="text-sm text-gray-500 mb-2"><span id="uploadProgressText">准备上传...</span></div><div class="progress-track max-w-md mx-auto"><div class="fill" id="uploadTotalProgress" style="width: 0%"></div></div></div></div></div><div class="modal-footer"><el-button onclick="closeUploadModal()">取消</el-button><el-button id="uploadPrevBtn" onclick="uploadPrevStep()" class="hidden">上一步</el-button><el-button id="uploadConfirmBtn" type="primary" onclick="uploadNextStep()"
+style="background: var(--life-red); border-color: var(--life-red);">下一步</el-button></div></div></div>< !--=====批量绑定弹窗=====--><div class="modal-overlay" id="bindModal"><div class="modal-content" style="width: 680px;"><div class="modal-header dark"><div class="flex items-center gap-2"><i class="ph ph-link"></i><span class="font-medium">批量绑定 (<span id="bindFileCount" >0</span> 个文件)</span></div><button onclick="closeBindModal()" class="hover:opacity-80"><i class="ph ph-xmark text-lg"></i></button></div><div class="modal-body">< !-- 维度切换 --><div class="flex items-center gap-3 mb-5"><div class="dim-tab active" data-dim="patient" onclick="switchBindDim('patient')"><i class="ph ph-user"></i>患者 </div><div class="dim-tab" data-dim="category" onclick="switchBindDim('category')"><i class="ph ph-folder-tree"></i>文件分类 </div><div class="dim-tab" data-dim="vendor" onclick="switchBindDim('vendor')"><i class="ph ph-building"></i>厂商 </div></div>< !-- 患者维度 --><div id="bindDimPatient"><div class="search-wrapper mb-3"><i class="ph ph-magnifying-glass"></i><input type="text" class="search-input" placeholder="搜索患者姓名或编号..." id="bindPatientSearch"
+oninput="filterBindList('patient')"></div><div class="select-list" id="bindPatientList"></div><div class="mt-3 flex items-center text-xs text-gray-400" style="gap: 16px;"><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-rose-500" id="autoMatchPatient" checked>智能识别：根据文件名自动匹配患者 </label><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-rose-500" id="groupByFolder">按文件夹分组：同一文件夹内文件绑定同一患者 </label></div></div>< !-- 文件分类维度 --><div id="bindDimCategory" class="hidden"><div class="search-wrapper mb-3"><i class="ph ph-magnifying-glass"></i><input type="text" class="search-input" placeholder="搜索分类..." id="bindCategorySearch"
+oninput="filterBindList('category')"></div><div class="select-list" id="bindCategoryList"></div><div class="mt-3 text-xs text-gray-400"><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-rose-500" id="autoDetectCategory" checked>智能推荐：根据文件扩展名自动匹配分类 </label></div></div>< !-- 厂商维度 --><div id="bindDimVendor" class="hidden"><div class="search-wrapper mb-3"><i class="ph ph-magnifying-glass"></i><input type="text" class="search-input" placeholder="搜索厂商..." id="bindVendorSearch"
+oninput="filterBindList('vendor')"></div><div class="select-list" id="bindVendorList"></div></div>< !-- 绑定预览 --><div class="bind-preview-box"><div class="text-xs font-medium text-gray-500 mb-2 flex items-center gap-2"><i class="ph ph-eye"></i>绑定预览 </div><div id="bindPreview" class="max-h-32 overflow-y-auto text-xs text-gray-600 space-y-1"></div></div></div><div class="modal-footer"><el-button onclick="closeBindModal()">取消</el-button><el-button type="primary" onclick="applyBatchBind()"
+style="background: var(--life-red); border-color: var(--life-red);">应用到选中文件</el-button></div></div></div>< !--=====单文件绑定弹窗=====--><div class="modal-overlay" id="singleBindModal"><div class="modal-content" style="width: 520px;"><div class="modal-header red"><div class="flex items-center gap-2"><i class="ph ph-link"></i><span class="font-medium">绑定信息 - <span id="singleBindFileName"
+class="font-normal text-rose-200"></span></span></div><button onclick="closeSingleBindModal()" class="hover:opacity-80"><i class="ph ph-xmark text-lg"></i></button></div><div class="modal-body space-y-4"><div><label class="text-xs text-gray-500 mb-1 block">关联患者</label><select id="singleBindPatient"
+class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"><option value="">请选择患者</option></select></div><div><label class="text-xs text-gray-500 mb-1 block">文件分类</label><select id="singleBindCategory"
+class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"><option value="">请选择分类</option></select></div><div id="singleBindVendorWrap"><label class="text-xs text-gray-500 mb-1 block">厂商 <span class="text-gray-300">(VCF文件必填)</span></label><select id="singleBindVendor"
+class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"><option value="">请选择厂商</option></select></div><div><label class="text-xs text-gray-500 mb-1 block">标签</label><div class="flex flex-wrap gap-2" id="singleBindTags"></div></div><div class="text-xs text-gray-400 bg-blue-50 p-2 rounded"><i class="ph ph-info-circle" style="margin-right: 4px;"></i>绑定到此文件夹的患者信息将自动继承到所有子目录和子文件 </div></div><div class="modal-footer"><el-button onclick="closeSingleBindModal()">取消</el-button><el-button type="primary" onclick="applySingleBind()"
+style="background: var(--life-red); border-color: var(--life-red);">确定</el-button></div></div></div>< !--=====文件夹绑定患者弹窗=====--><div class="modal-overlay" id="folderBindModal"><div class="modal-content" style="width: 440px;"><div class="modal-header dark"><div class="flex items-center gap-2"><i class="ph ph-user-plus"></i><span class="font-medium">绑定患者到文件夹</span></div><button onclick="closeFolderBindModal()" class="hover:opacity-80"><i class="ph ph-xmark text-lg"></i></button></div><div class="modal-body"><p class="text-sm text-gray-600 mb-4">文件夹 <strong id="folderBindName"></strong>绑定患者后，所有子文件夹和文件将自动继承该患者绑定。 </p><label class="text-xs text-gray-500 mb-1 block">选择患者</label><select id="folderBindPatient" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"><option value="">请选择患者</option></select></div><div class="modal-footer"><el-button onclick="closeFolderBindModal()">取消</el-button><el-button type="primary" onclick="applyFolderBind()"
+style="background: var(--life-red); border-color: var(--life-red);">确定绑定</el-button></div></div></div>< !--=====VCF解析确认弹窗=====--><div class="modal-overlay" id="parseConfirmModal"><div class="confirm-dialog modal-content"><div class="modal-header steel"><div class="flex items-center gap-2"><i class="ph ph-gear"></i><span class="font-medium">VCF 解析确认</span></div><button onclick="closeParseConfirmModal()" class="hover:opacity-80"><i class="ph ph-xmark text-lg"></i></button></div><div class="modal-body"><div style="width: 64px; height: 64px; border-radius: 50%; background: #eff6ff; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;"><i class="ph ph-file-code text-3xl text-blue-500"></i></div><p class="text-sm text-gray-600 mb-2">即将解析 <strong id="parseConfirmFileName"></strong></p><p class="text-xs text-gray-400 mb-2">厂商：<span id="parseConfirmVendor" class="font-medium text-gray-600"></span></p><p class="text-xs text-gray-400">解析完成后可查看结果摘要和日志 </p></div><div class="modal-footer" style="justify-content: center;"><el-button onclick="closeParseConfirmModal()">取消</el-button><el-button type="primary" onclick="confirmParse()"
+style="background: var(--life-red); border-color: var(--life-red);">开始解析</el-button></div></div></div>< !--=====VCF解析日志弹窗=====--><div class="modal-overlay" id="parseLogModal"><div class="modal-content" style="width: 600px;"><div class="modal-header steel"><div class="flex items-center gap-2"><i class="ph ph-terminal"></i><span class="font-medium">VCF解析日志 - <span id="parseLogFileName"
+class="font-normal text-gray-300"></span></span></div><button onclick="closeParseLogModal()" class="hover:opacity-80"><i class="ph ph-xmark text-lg"></i></button></div><div class="modal-body p-0"><div class="log-panel" id="parseLogContent"></div></div><div class="modal-footer" style="background: #f8fafc;"><el-button onclick="closeParseLogModal()">关闭</el-button></div></div></div>< !--=====右键菜单=====--><div class="context-menu" id="folderContextMenu"><div class="context-menu-item" onclick="bindFolderToPatient()"><i class="ph ph-user-plus" style="color: #2563eb;"></i>绑定到患者 </div><div class="context-menu-item" onclick="newSubFolder()"><i class="ph ph-folder-plus" style="color: #f59e0b;"></i>新建子文件夹 </div><div class="context-menu-item" onclick="renameFolder()"><i class="ph ph-pen" style="color: #64748b;"></i>重命名 </div><div class="context-menu-divider"></div><div class="context-menu-item danger" onclick="deleteFolder()"><i class="ph ph-trash"></i>删除 </div></div>< !--=====上传队列浮动面板=====--><div class="upload-panel" id="uploadQueuePanel"><div class="p-4 border-b border-gray-100 flex items-center justify-between"><div class="flex items-center gap-2"><i class="ph ph-cloud-arrow-up" style="color: var(--life-red);"></i><span class="text-sm font-medium">上传队列</span><span class="text-xs text-gray-400" id="queueStatus">0/0</span></div><div class="flex items-center gap-2"><button onclick="minimizeUploadPanel()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-minus text-xs"></i></button><button onclick="hideUploadPanel()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-xmark text-xs"></i></button></div></div><div class="max-h-64 overflow-y-auto" id="uploadQueueList"></div><div class="p-3 border-t border-gray-100"><el-button type="primary" onclick="hideUploadPanel()"
+style="width: 100%; background: var(--life-red); border-color: var(--life-red);">完成</el-button></div></div>< !-- 隐藏的文件输入 --><input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(event)"><input type="file" id="modalFileInput" multiple webkitdirectory style="display:none"
+onchange="handleModalFileSelect(event)"><script> // ==================== 全局状态 ====================
+
+const state= {
+    currentFolder: 'lanwei',
+        selectedFiles: new Set(),
+        uploadFiles: [],
+        uploadStep: 1,
+        bindDim: 'patient',
+        contextFolder: null,
+        singleBindFile: null,
+        parseConfirmFile: null,
+}
+
+;
+
+// ==================== 文件夹数据（含继承关系） ====================
+const folders=[ {
+
+    id: 'lanwei',
+    name: '兰卫医学',
+    patient: null,
+    children: [ {
+
+        id: 'shanghai1',
+        name: '上海-上海市第一人民医院合作项目',
+        patient: '王静梅',
+        children: [ {
+            id: 'shanghai1-wgs', name: 'WGS', patient: '王静梅', patientInherited: true, children: []
+        }
+
+        ,
+        {
+        id: 'shanghai1-rna', name: 'RNA', patient: '王静梅', patientInherited: true, children: []
+    }
+
+    ,
+    ]
+}
+
+,
+{
+id: 'shanghai2', name: '上海-长海医院合作项目', patient: null, children: []
+}
+
+,
+{
+
+id: 'demo3',
+name: '演示数据3.0',
+patient: null,
+children: [ {
+    id: 'demo3-sub1', name: 'WGS_2024Q1', patient: '蒋强勇', children: []
+}
+
+,
+{
+id: 'demo3-sub2', name: 'RNA_2024Q1', patient: null, children: []
+}
+
+,
+]
+}
+
+,
+{
+id: 'test', name: '测试', patient: null, children: []
+}
+
+,
+]
+}
+
+];
+
+// ==================== 模拟文件数据 ====================
+const files=[ {
+    id: 1, name: 'SEQ2024048_R1.fastq.gz', format: 'fastq.gz', size: '4131.59', tag: 'RNA-seq', source: '本地上传', category: '转录组学', patient: '王静梅', vendor: '华大遗传', status: 'bound', pairId: 2, folder: 'shanghai1'
+}
+
+,
+{
+id: 2, name: 'SEQ2024048_R2.fastq.gz', format: 'fastq.gz', size: '4131.59', tag: 'RNA-seq', source: '本地上传', category: '转录组学', patient: '王静梅', vendor: '华大遗传', status: 'bound', pairId: 1, folder: 'shanghai1'
+}
+
+,
+{
+id: 3, name: 'Patient_A_variants.vcf', format: 'vcf', size: '28456.32', tag: 'WES', source: '厂商回传', category: '分子病理', patient: '蒋强勇', vendor: '海普', status: 'parsed', pairId: null, folder: 'demo3-sub1'
+}
+
+,
+{
+id: 4, name: 'Patient_B_variants.vcf', format: 'vcf', size: '19234.10', tag: 'WGS', source: '厂商回传', category: '分子病理', patient: null, vendor: '华大遗传', status: 'pending', pairId: null, folder: 'lanwei'
+}
+
+,
+{
+id: 5, name: '临床记录_2024Q1.xlsx', format: 'xlsx', size: '524.78', tag: '-', source: '本地上传', category: '临床记录', patient: '王静梅', vendor: '-', status: 'bound', pairId: null, folder: 'shanghai1'
+}
+
+,
+{
+id: 6, name: 'RNA_seq_sample.bam', format: 'bam', size: '156789.45', tag: 'RNA-seq', source: '本地上传', category: '转录组学', patient: '蒋强勇', vendor: '华大遗传', status: 'bound', pairId: null, folder: 'demo3-sub1'
+}
+
+,
+{
+id: 7, name: 'Sample_C_R1.fastq.gz', format: 'fastq.gz', size: '3200.00', tag: 'WGS', source: '本地上传', category: '转录组学', patient: null, vendor: '-', status: 'pending', pairId: 8, folder: 'test'
+}
+
+,
+{
+id: 8, name: 'Sample_C_R2.fastq.gz', format: 'fastq.gz', size: '3200.00', tag: 'WGS', source: '本地上传', category: '转录组学', patient: null, vendor: '-', status: 'pending', pairId: 7, folder: 'test'
+}
+
+,
+{
+id: 9, name: 'ORPHAN_R1.fastq.gz', format: 'fastq.gz', size: '1500.00', tag: '-', source: '本地上传', category: '-', patient: null, vendor: '-', status: 'pending', pairId: null, folder: 'test'
+}
+
+,
+];
+
+// ==================== 患者数据 ====================
+const patients=[ {
+    id: 'p1', name: '王静梅', code: '2024-001'
+}
+
+,
+{
+id: 'p2', name: '蒋强勇', code: '2024-002'
+}
+
+,
+{
+id: 'p3', name: '张三', code: '2024-003'
+}
+
+,
+{
+id: 'p4', name: '李四', code: '2024-004'
+}
+
+,
+{
+id: 'p5', name: '王五', code: '2024-005'
+}
+
+,
+];
+
+// ==================== 分类数据 ====================
+const categories=[ {
+    id: 'c1', name: '转录组学', icon: 'ph-dna', color: 'text-purple-500'
+}
+
+,
+{
+id: 'c2', name: '基因组学', icon: 'ph-dna', color: 'text-blue-500'
+}
+
+,
+{
+id: 'c3', name: '分子病理', icon: 'ph-microscope', color: 'text-rose-500'
+}
+
+,
+{
+id: 'c4', name: '临床记录', icon: 'ph-file-text', color: 'text-green-500'
+}
+
+,
+{
+id: 'c5', name: '影像数据', icon: 'ph-x-ray', color: 'text-amber-500'
+}
+
+,
+];
+
+// ==================== 厂商数据 ====================
+const vendors=[ {
+    id: 'v1', name: '华大遗传'
+}
+
+,
+{
+id: 'v2', name: '海普'
+}
+
+,
+{
+id: 'v3', name: '诺禾致源'
+}
+
+,
+{
+id: 'v4', name: '贝瑞基因'
+}
+
+,
+{
+id: 'v5', name: '安诺优达'
+}
+
+,
+];
+
+// ==================== 标签数据 ====================
+const tags=['WES',
+'WGS',
+'RNA-seq',
+'ATAC-seq',
+'ChIP-seq',
+'甲基化',
+'单细胞',
+'空间转录组'];
+
+// ==================== 文件扩展名 → 分类映射 ====================
+const extCategoryMap= {
+    'vcf': '分子病理',
+        'fastq.gz': '转录组学',
+        'fastq': '转录组学',
+        'bam': '基因组学',
+        'sam': '基因组学',
+        'xlsx': '临床记录',
+        'csv': '临床记录',
+        'xls': '临床记录',
+        'dcm': '影像数据',
+        'nii': '影像数据',
+}
+
+;
+
+// ==================== FASTQ 配对正则 ====================
+const pairPatterns=[ {
+    forward: /(.+)_R1\.(fastq\.gz|fq\.gz)$/i, reverse: /(.+)_R2\.(fastq\.gz|fq\.gz)$/i
+}
+
+,
+{
+forward: /(.+)_1\.(fastq\.gz|fq\.gz)$/i, reverse: /(.+)_2\.(fastq\.gz|fq\.gz)$/i
+}
+
+,
+{
+forward: /(.+)_forward\.(fastq\.gz|fq\.gz)$/i, reverse: /(.+)_reverse\.(fastq\.gz|fq\.gz)$/i
+}
+
+,
+];
+
+// ==================== 初始化 ====================
+document.addEventListener('DOMContentLoaded', ()=> {
+        renderFolderTree();
+        renderFileTable();
+        renderBindLists();
+        renderSingleBindSelects();
+        populateFolderBindSelect();
+
+        // 点击其他地方关闭右键菜单
+        document.addEventListener('click', ()=> {
+                document.getElementById('folderContextMenu').classList.remove('show');
+            });
+
+        // 全页拖拽阻止默认
+        document.addEventListener('dragover', (e)=> e.preventDefault());
+        document.addEventListener('drop', (e)=> e.preventDefault());
+    });
+
+// ==================== 文件夹树 ====================
+function renderFolderTree() {
+    const container=document.getElementById('folderTree');
+    container.innerHTML=renderFolderNodes(folders, 0);
+}
+
+function renderFolderNodes(nodes, level) {
+    return nodes.map(node=> {
+            const hasChildren=node.children && node.children.length > 0;
+            const isActive=node.id===state.currentFolder;
+            let patientHtml='';
+
+            if (node.patient) {
+                const badgeClass=node.patientInherited ? 'inherited' : 'direct';
+                const tip=node.patientInherited ? `继承自父级` : '';
+
+                patientHtml=`<span class="patient-badge ${badgeClass}" title="${tip}" >$ {
+                    node.patient
+                }
+
+                $ {
+                    node.patientInherited ? ' (继承)' : ''
+                }
+
+                </span>`;
+            }
+
+            return ` <div> <div class="folder-node ${isActive ? 'active' : ''}"
+            onclick="selectFolder('${node.id}')"
+
+            oncontextmenu="showFolderContext(event, '${node.id}')" > $ {
+                hasChildren ? `<span class="folder-toggle expanded" onclick="event.stopPropagation(); toggleFolder('${node.id}')" ><i class="ph ph-chevron-right" ></i></span>` : '<span style="width:16px; display:inline-block;"></span>'
+            }
+
+            <i class="ph ph-folder${isActive ? '-open' : ''} folder-icon text-sm" ></i> <span class="flex-1 truncate text-xs" >$ {
+                node.name
+            }
+
+            </span> $ {
+                patientHtml
+            }
+
+            <button class="text-gray-400 hover:text-gray-600" style="opacity: 0; transition: opacity 0.2s; margin-left: auto;"
+            onclick="event.stopPropagation(); showFolderContext(event, '${node.id}')"
+
+            onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0" > <i class="ph ph-ellipsis-vertical text-xs" ></i> </button> </div> $ {
+                hasChildren ? `<div class="folder-children" id="folder-children-${node.id}" >$ {
+                    renderFolderNodes(node.children, level + 1)
+                }
+
+                </div>` : ''
+            }
+
+            </div> `;
+        }).join('');
+}
+
+function selectFolder(folderId) {
+    state.currentFolder=folderId;
+    state.selectedFiles.clear();
+    updateBatchBar();
+    renderFolderTree();
+    renderFileTable();
+    updateBreadcrumb();
+}
+
+function toggleFolder(folderId) {
+    const childrenEl=document.getElementById(`folder-children-$ {
+            folderId
+        }
+
+        `);
+
+    if (childrenEl) {
+        childrenEl.classList.toggle('hidden');
+        const toggleEl=childrenEl.previousElementSibling?.querySelector('.folder-toggle');
+        if (toggleEl) toggleEl.classList.toggle('expanded');
+    }
+}
+
+function updateBreadcrumb() {
+    const name=findFolderName(folders, state.currentFolder);
+    document.getElementById('breadcrumbCurrent').textContent=name || '全部文件';
+}
+
+function findFolderName(nodes, id) {
+    for (const node of nodes) {
+        if (node.id===id) return node.name;
+
+        if (node.children) {
+            const found=findFolderName(node.children, id);
+            if (found) return found;
+        }
+    }
+
+    return null;
+}
+
+function findFolderPath(nodes, id, path) {
+    for (const node of nodes) {
+        if (node.id===id) return [...path,
+        node.name];
+
+        if (node.children) {
+            const found=findFolderPath(node.children, id, [...path, node.name]);
+            if (found) return found;
+        }
+    }
+
+    return null;
+}
+
+// ==================== 文件表格 ====================
+function renderFileTable() {
+    const tbody=document.getElementById('fileTableBody');
+    const filteredFiles=getFilesForCurrentFolder();
+
+    if (filteredFiles.length===0) {
+        tbody.innerHTML='';
+        document.getElementById('emptyState').classList.remove('hidden');
+        document.getElementById('totalCount').textContent='0';
+        return;
+    }
+
+    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('totalCount').textContent=filteredFiles.length;
+
+    tbody.innerHTML=filteredFiles.map(file=> {
+            const isSelected=state.selectedFiles.has(file.id);
+            const isPaired= ! !file.pairId;
+            const pairedFile=isPaired ? files.find(f=> f.id===file.pairId) : null;
+            const isVCF=file.format==='vcf';
+            const statusHtml=getStatusHtml(file.status);
+            const formatIcon=getFormatIcon(file.format);
+            const folderPath=findFolderPath(folders, file.folder, []);
+
+            return ` <tr class="${isSelected ? 'selected' : ''} slide-up" data-id="${file.id}" > <td> <div class="ck-box ${isSelected ? 'checked' : ''}" onclick="toggleFileSelect(${file.id})" > <i class="ph ph-check" ></i> </div> </td> <td> <div> <div class="flex items-center gap-2" > <i class="ph ${formatIcon} text-sm opacity-60" ></i> <span class="font-medium" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${file.name}" >$ {
+                file.name
+            }
+
+            </span> $ {
+                isPaired ? `<span class="pair-badge" title="配对文件: ${pairedFile ? pairedFile.name : ''}" ><i class="ph ph-link" ></i> 配对</span>` : (file.format.startsWith ('fastq') ? '<span class="pair-badge unpaired" title="未找到配对文件"><i class="ph ph-warning"></i> 未配对</span>' : '')
+            }
+
+            </div> $ {
+                folderPath ? `<div class="file-path mt-1" >$ {
+                    folderPath.join(' / ')
+                }
+
+                </div>` : ''
+            }
+
+            </div> </td> <td><span class="text-xs text-gray-500" >$ {
+                file.format
+            }
+
+            </span></td> <td><span class="text-xs text-gray-500" >$ {
+                formatFileSize(file.size)
+            }
+
+            </span></td> <td> $ {
+                file.tag !=='-' ? `<span class="text-xs px-2 py-0.5 rounded-full" style="background: #ede9fe; color: #7c3aed;" >$ {
+                    file.tag
+                }
+
+                </span>` : '<span class="text-xs text-gray-300">-</span>'
+            }
+
+            </td> <td><span class="text-xs text-gray-500" >$ {
+                file.source
+            }
+
+            </span></td> <td><span class="text-xs text-gray-500" >$ {
+                file.category
+            }
+
+            </span></td> <td> $ {
+                file.patient ? `<span class="text-xs font-medium" style="color: #2563eb;" >$ {
+                    file.patient
+                }
+
+                </span>` : '<span class="text-xs text-gray-300">-</span>'
+            }
+
+            </td> <td><span class="text-xs text-gray-500" >$ {
+                file.vendor
+            }
+
+            </span></td> <td>$ {
+                statusHtml
+            }
+
+            </td> <td> <div class="flex items-center gap-1" > <button class="action-btn primary tooltip" data-tip="预览" onclick="previewFile(${file.id})" > <i class="ph ph-eye" ></i> </button> <button class="action-btn tooltip" data-tip="移动" onclick="moveFile(${file.id})" > <i class="ph ph-arrows-up-down-left-right" ></i> </button> <button class="action-btn tooltip" data-tip="重命名" onclick="renameFile(${file.id})" > <i class="ph ph-pen" ></i> </button> <button class="action-btn primary tooltip" data-tip="绑定" onclick="openSingleBindModal(${file.id})" > <i class="ph ph-link" ></i> </button> $ {
+                isVCF ? `<button class="action-btn tooltip" data-tip="${file.status === 'parsed' ? '查看日志' : '解析'}" onclick="${file.status === 'parsed' ? `showParseLog(${file.id})` : `openParseConfirm(${file.id})`}" > <i class="ph ${file.status === 'parsed' ? 'ph-file-text' : 'ph-gear'}" ></i> </button>` : ''
+            }
+
+            <button class="action-btn danger tooltip" data-tip="删除" onclick="deleteFile(${file.id})" > <i class="ph ph-trash" ></i> </button> </div> </td> </tr> `;
+        }).join('');
+}
+
+function getFilesForCurrentFolder() {
+    if (state.currentFolder==='lanwei') return files;
+    return files.filter(f=> f.folder===state.currentFolder);
+}
+
+function formatFileSize(sizeKB) {
+    const kb=parseFloat(sizeKB);
+    if (isNaN(kb)) return sizeKB;
+    if (kb >=1024 * 1024) return (kb / 1024 / 1024).toFixed(2)+' GB';
+    if (kb >=1024) return (kb / 1024).toFixed(2)+' MB';
+    return kb.toFixed(2)+' KB';
+}
+
+function getStatusHtml(status) {
+    const map= {
+        'pending': '<span class="status-tag pending"><i class="ph ph-circle" style="font-size: 6px;"></i> 待绑定</span>',
+            'bound': '<span class="status-tag bound"><i class="ph ph-check-circle" style="font-size: 10px;"></i> 已绑定</span>',
+            'parsing': '<span class="status-tag parsing pulse"><i class="ph ph-spinner" style="font-size: 10px;"></i> 解析中</span>',
+            'parsed': '<span class="status-tag parsed"><i class="ph ph-check-circle" style="font-size: 10px;"></i> 已解析</span>',
+            'error': '<span class="status-tag error"><i class="ph ph-exclamation-circle" style="font-size: 10px;"></i> 解析失败</span>',
+    }
+
+    ;
+    return map[status] || map['pending'];
+}
+
+function getFormatIcon(format) {
+    const map= {
+        'fastq.gz': 'ph-dna',
+            'fastq': 'ph-dna',
+            'vcf': 'ph-file-text',
+            'bam': 'ph-dna',
+            'sam': 'ph-dna',
+            'xlsx': 'ph-file-spreadsheet',
+            'csv': 'ph-file-csv',
+            'xls': 'ph-file-spreadsheet',
+    }
+
+    ;
+    return map[format] || 'ph-file';
+}
+
+// ==================== 文件选择 ====================
+function toggleFileSelect(fileId) {
+    if (state.selectedFiles.has(fileId)) {
+        state.selectedFiles.delete(fileId);
+    }
+
+    else {
+        state.selectedFiles.add(fileId);
+    }
+
+    updateBatchBar();
+    renderFileTable();
+}
+
+function toggleSelectAll() {
+    const filteredFiles=getFilesForCurrentFolder();
+
+    if (state.selectedFiles.size===filteredFiles.length) {
+        state.selectedFiles.clear();
+    }
+
+    else {
+        filteredFiles.forEach(f=> state.selectedFiles.add(f.id));
+    }
+
+    updateBatchBar();
+    renderFileTable();
+}
+
+function clearSelection() {
+    state.selectedFiles.clear();
+    updateBatchBar();
+    renderFileTable();
+}
+
+function updateBatchBar() {
+    const bar=document.getElementById('batchBar');
+    const count=state.selectedFiles.size;
+
+    if (count > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('selectedCount').textContent=count;
+    }
+
+    else {
+        bar.classList.add('hidden');
+    }
+}
+
+// ==================== 拖拽上传 ====================
+function handleDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('dragover');
+}
+
+function handleDragLeave(e) {
+    e.currentTarget.classList.remove('dragover');
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('dragover');
+    const droppedFiles=Array.from(e.dataTransfer.files);
+
+    if (droppedFiles.length > 0) {
+        state.uploadFiles=droppedFiles;
+        state.uploadStep=1;
+        showUploadModal();
+    }
+}
+
+function handleModalDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('dragover');
+}
+
+function handleModalDragLeave(e) {
+    e.currentTarget.classList.remove('dragover');
+}
+
+function handleModalDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('dragover');
+    const droppedFiles=Array.from(e.dataTransfer.files);
+    addUploadFiles(droppedFiles);
+}
+
+function triggerFileInput() {
+    document.getElementById('fileInput').click();
+}
+
+function triggerModalFileInput() {
+    document.getElementById('modalFileInput').click();
+}
+
+function handleFileSelect(e) {
+    const selectedFiles=Array.from(e.target.files);
+
+    if (selectedFiles.length > 0) {
+        state.uploadFiles=selectedFiles;
+        state.uploadStep=1;
+        showUploadModal();
+    }
+}
+
+function handleModalFileSelect(e) {
+    const selectedFiles=Array.from(e.target.files);
+    addUploadFiles(selectedFiles);
+}
+
+function addUploadFiles(newFiles) {
+    state.uploadFiles=[...state.uploadFiles,
+    ...newFiles];
+    renderUploadFileList();
+}
+
+function renderUploadFileList() {
+    const container=document.getElementById('uploadFileItems');
+    const countEl=document.getElementById('uploadFileCount');
+    const sizeEl=document.getElementById('uploadTotalSize');
+    const listEl=document.getElementById('uploadFileList');
+
+    if (state.uploadFiles.length===0) {
+        listEl.classList.add('hidden');
+        return;
+    }
+
+    listEl.classList.remove('hidden');
+    countEl.textContent=state.uploadFiles.length;
+    const totalBytes=state.uploadFiles.reduce((sum, f)=> sum + (f.size || 0), 0);
+    sizeEl.textContent=formatBytes(totalBytes);
+
+    container.innerHTML=state.uploadFiles.map((file, idx)=> {
+            const size=formatBytes(file.size || 0);
+            const path=file.webkitRelativePath || file.name;
+
+            return ` <div class="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg text-xs" > <div class="flex items-center gap-2 flex-1 min-w-0" > <i class="ph ph-file text-gray-400" ></i> <span class="truncate" title="${path}" >$ {
+                path
+            }
+
+            </span> </div> <div class="flex items-center gap-3 ml-4" > <span class="text-gray-400 whitespace-nowrap" >$ {
+                size
+            }
+
+            </span> <button onclick="removeUploadFile(${idx})" class="text-gray-400 hover:text-rose-500" > <i class="ph ph-xmark" ></i> </button> </div> </div> `;
+        }).join('');
+}
+
+function formatBytes(bytes) {
+    if (bytes===0) return '0 B';
+    if (bytes < 1024) return bytes+' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1)+' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / 1024 / 1024).toFixed(2)+' MB';
+    return (bytes / 1024 / 1024 / 1024).toFixed(2)+' GB';
+}
+
+function removeUploadFile(idx) {
+    state.uploadFiles.splice(idx, 1);
+    renderUploadFileList();
+}
+
+function clearUploadFiles() {
+    state.uploadFiles=[];
+    renderUploadFileList();
+}
+
+// ==================== 上传弹窗（三步流程） ====================
+function showUploadModal() {
+    state.uploadStep=1;
+    document.getElementById('uploadModal').classList.add('show');
+    updateUploadSteps();
+}
+
+function closeUploadModal() {
+    document.getElementById('uploadModal').classList.remove('show');
+    state.uploadFiles=[];
+    state.uploadStep=1;
+}
+
+function updateUploadSteps() {
+    const step=state.uploadStep;
+    // 步骤指示器
+    const s1=document.getElementById('uploadStep1');
+    const s2=document.getElementById('uploadStep2');
+    const s3=document.getElementById('uploadStep3');
+    s1.className='step-item '+(step===1 ? 'active' : (step > 1 ? 'done' : 'inactive'));
+    s2.className='step-item '+(step===2 ? 'active' : (step > 2 ? 'done' : 'inactive'));
+    s3.className='step-item '+(step===3 ? 'active' : 'inactive');
+    if (step > 1) s1.style.borderRadius='8px 0 0 8px';
+    else s1.style.borderRadius='8px 0 0 8px';
+    if (step===3) s3.style.borderRadius='0 8px 8px 0';
+
+    // 内容区
+    document.getElementById('uploadStep1Content').classList.toggle('hidden', step !==1);
+    document.getElementById('uploadStep2Content').classList.toggle('hidden', step !==2);
+    document.getElementById('uploadStep3Content').classList.toggle('hidden', step !==3);
+
+    // 上一步按钮
+    document.getElementById('uploadPrevBtn').classList.toggle('hidden', step===1 || step===3);
+
+    // 确认按钮
+    const confirmBtn=document.getElementById('uploadConfirmBtn');
+
+    if (step===3) {
+        confirmBtn.classList.add('hidden');
+    }
+
+    else {
+        confirmBtn.classList.remove('hidden');
+    }
+}
+
+function uploadNextStep() {
+    const step=state.uploadStep;
+
+    if (step===1) {
+        if (state.uploadFiles.length===0) {
+            ElementUI.Message.warning('请先选择要上传的文件');
+            return;
+        }
+
+        state.uploadStep=2;
+        renderUploadPreview();
+    }
+
+    else if (step===2) {
+        state.uploadStep=3;
+        startUpload();
+    }
+
+    updateUploadSteps();
+}
+
+function uploadPrevStep() {
+    if (state.uploadStep > 1) {
+        state.uploadStep--;
+        updateUploadSteps();
+    }
+}
+
+function renderUploadPreview() {
+    const container=document.getElementById('uploadPreviewList');
+
+    container.innerHTML=state.uploadFiles.slice(0, 10).map(file=> {
+            const path=file.webkitRelativePath || file.name;
+            const size=formatBytes(file.size || 0);
+
+            return `<div class="flex items-center gap-2 py-1" ><i class="ph ph-file text-gray-400" ></i><span>$ {
+                path
+            }
+
+            </span><span class="text-gray-400 ml-auto" >$ {
+                size
+            }
+
+            </span></div>`;
+        }).join('');
+
+    if (state.uploadFiles.length > 10) {
+        container.innerHTML+=`<div class="text-gray-400">... 还有 $ {
+            state.uploadFiles.length - 10
+        }
+
+        个文件</div>`;
+    }
+}
+
+function startUpload() {
+    const progressList=document.getElementById('uploadProgressList');
+
+    progressList.innerHTML=state.uploadFiles.map((file, idx)=> {
+            const path=file.webkitRelativePath || file.name;
+
+            return ` <div class="flex items-center gap-3 py-2" id="upload-item-${idx}" > <i class="ph ph-file text-gray-400" ></i> <span class="text-sm flex-1 truncate" >$ {
+                path
+            }
+
+            </span> <span class="text-xs text-gray-400 upload-status" id="upload-status-${idx}" >等待中</span> <div class="progress-track" style="width: 96px;" > <div class="fill" id="upload-progress-${idx}" style="width: 0%" ></div> </div> </div> `;
+        }).join('');
+    document.getElementById('uploadProgressText').textContent='准备上传...';
+    document.getElementById('uploadTotalProgress').style.width='0%';
+    document.getElementById('uploadTotalProgress').classList.remove('done');
+    simulateUpload();
+}
+
+function simulateUpload() {
+    let current=0;
+    const total=state.uploadFiles.length;
+
+    function uploadNext() {
+        if (current >=total) {
+            document.getElementById('uploadProgressText').textContent='全部上传完成！';
+            document.getElementById('uploadTotalProgress').style.width='100%';
+            document.getElementById('uploadTotalProgress').classList.add('done');
+
+            // 添加到文件列表
+            state.uploadFiles.forEach((file, idx)=> {
+                    const ext=getExtension(file.name);
+
+                    files.push({
+                        id: Date.now() + idx,
+                        name: file.name,
+                        format: ext,
+                        size: (file.size / 1024).toFixed(2),
+                        tag: '-',
+                        source: '本地上传',
+                        category: extCategoryMap[ext] || '-',
+                        patient: null,
+                        vendor: '-',
+                        status: 'pending',
+                        pairId: null,
+                        folder: state.currentFolder,
+                    });
+            });
+
+        // 自动检测 FASTQ 配对
+        detectFastqPairs();
+
+        renderFileTable();
+        showUploadQueuePanel();
+        return;
+    }
+
+    const statusEl=document.getElementById(`upload-status-$ {
+            current
+        }
+
+        `);
+
+    const progressEl=document.getElementById(`upload-progress-$ {
+            current
+        }
+
+        `);
+    statusEl.textContent='上传中';
+    statusEl.style.color='var(--life-red)';
+
+    let progress=0;
+
+    const interval=setInterval(()=> {
+            progress +=Math.random() * 20 + 10;
+
+            if (progress >=100) {
+                progress=100;
+                clearInterval(interval);
+                progressEl.style.width='100%';
+                progressEl.classList.add('done');
+                statusEl.textContent='完成';
+                statusEl.style.color='#10b981';
+
+                current++;
+                const totalProgress=((current / total) * 100).toFixed(0);
+                document.getElementById('uploadTotalProgress').style.width=totalProgress + '%';
+
+                document.getElementById('uploadProgressText').textContent=`已上传 $ {
+                    current
+                }
+
+                /$ {
+                    total
+                }
+
+                个文件`;
+                setTimeout(uploadNext, 200);
+            }
+
+            else {
+                progressEl.style.width=progress + '%';
+            }
+        }
+
+        , 150);
+}
+
+uploadNext();
+}
+
+function getExtension(filename) {
+    const parts=filename.split('.');
+    if (parts.length <=1) return '';
+
+    // 处理 .fastq.gz 等双后缀
+    if (parts.length >=3 && parts[parts.length - 1]==='gz') {
+        return parts[parts.length - 2]+'.'+parts[parts.length - 1];
+    }
+
+    return parts[parts.length - 1];
+}
+
+function showUploadQueuePanel() {
+    document.getElementById('uploadQueuePanel').classList.add('show');
+
+    document.getElementById('queueStatus').textContent=`$ {
+        state.uploadFiles.length
+    }
+
+    /$ {
+        state.uploadFiles.length
+    }
+
+    `;
+}
+
+function hideUploadPanel() {
+    document.getElementById('uploadQueuePanel').classList.remove('show');
+}
+
+function minimizeUploadPanel() {}
+
+// ==================== FASTQ 自动配对检测 ====================
+function detectFastqPairs() {
+    const fastqFiles=files.filter(f=> f.format==='fastq.gz' || f.format==='fq.gz');
+    const paired=new Set();
+
+    for (const file of fastqFiles) {
+        if (paired.has(file.id)) continue;
+        if (file.pairId) continue;
+
+        for (const pattern of pairPatterns) {
+            const match=file.name.match(pattern.forward);
+
+            if (match) {
+                const baseName=match[1];
+                const reverseName=baseName+file.name.substring(match[0].length - 6).replace(/R1/, 'R2').replace(/_1\./, '_2.').replace(/_forward\./, '_reverse.');
+                // 简化匹配：查找同目录下对应的 R2 文件
+                const r2File=fastqFiles.find(f=> f.id !==file.id && f.folder===file.folder && !paired.has(f.id) && (f.name.includes(baseName + '_R2') || f.name.includes(baseName + '_2') || f.name.includes(baseName + '_reverse')));
+
+                if (r2File) {
+                    file.pairId=r2File.id;
+                    r2File.pairId=file.id;
+                    paired.add(file.id);
+                    paired.add(r2File.id);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// ==================== 批量绑定 ====================
+function openBatchBindModal(dim) {
+    if (state.selectedFiles.size===0) return;
+    document.getElementById('bindModal').classList.add('show');
+    document.getElementById('bindFileCount').textContent=state.selectedFiles.size;
+    switchBindDim(dim || 'patient');
+    renderBindPreview();
+}
+
+function closeBindModal() {
+    document.getElementById('bindModal').classList.remove('show');
+}
+
+function switchBindDim(dim) {
+    state.bindDim=dim;
+
+    document.querySelectorAll('.dim-tab').forEach(tab=> {
+            tab.classList.toggle('active', tab.dataset.dim===dim);
+        });
+    document.getElementById('bindDimPatient').classList.toggle('hidden', dim !=='patient');
+    document.getElementById('bindDimCategory').classList.toggle('hidden', dim !=='category');
+    document.getElementById('bindDimVendor').classList.toggle('hidden', dim !=='vendor');
+    renderBindPreview();
+}
+
+function renderBindLists() {
+    const patientList=document.getElementById('bindPatientList');
+
+    patientList.innerHTML=patients.map(p=> ` <div class="select-list-item" data-id="${p.id}" onclick="toggleBindItem('patient', '${p.id}')" > <div class="ck-box" ><i class="ph ph-check" ></i></div> <div class="flex-1" > <div class="text-sm font-medium" >$ {
+            p.name
+        }
+
+        </div> <div class="text-xs text-gray-400" >$ {
+            p.code
+        }
+
+        </div> </div> </div> `).join('');
+
+    const categoryList=document.getElementById('bindCategoryList');
+
+    categoryList.innerHTML=categories.map(c=> ` <div class="select-list-item" data-id="${c.id}" onclick="toggleBindItem('category', '${c.id}')" > <div class="ck-box" ><i class="ph ph-check" ></i></div> <i class="ph ${c.icon} ${c.color} text-sm" ></i> <span class="text-sm" >$ {
+            c.name
+        }
+
+        </span> </div> `).join('');
+
+    const vendorList=document.getElementById('bindVendorList');
+
+    vendorList.innerHTML=vendors.map(v=> ` <div class="select-list-item" data-id="${v.id}" onclick="toggleBindItem('vendor', '${v.id}')" > <div class="ck-box" ><i class="ph ph-check" ></i></div> <span class="text-sm" >$ {
+            v.name
+        }
+
+        </span> </div> `).join('');
+}
+
+const bindSelections= {
+    patient: null, category: null, vendor: null
+}
+
+;
+
+function toggleBindItem(dim, id) {
+    bindSelections[dim]=bindSelections[dim]===id ? null: id;
+
+    const listEl=document.getElementById(`bind$ {
+            dim.charAt(0).toUpperCase() + dim.slice(1)
+        }
+
+        List`);
+
+    listEl.querySelectorAll('.select-list-item').forEach(item=> {
+            const isSelected=item.dataset.id===bindSelections[dim];
+            item.classList.toggle('selected', isSelected);
+            item.querySelector('.ck-box').classList.toggle('checked', isSelected);
+        });
+    renderBindPreview();
+}
+
+function filterBindList(dim) {
+    const search=document.getElementById(`bind$ {
+            dim.charAt(0).toUpperCase() + dim.slice(1)
+        }
+
+        Search`).value.toLowerCase();
+
+    const list=document.getElementById(`bind$ {
+            dim.charAt(0).toUpperCase() + dim.slice(1)
+        }
+
+        List`);
+
+    list.querySelectorAll('.select-list-item').forEach(item=> {
+            const text=item.textContent.toLowerCase();
+            item.style.display=text.includes(search) ? '' : 'none';
+        });
+}
+
+function renderBindPreview() {
+    const preview=document.getElementById('bindPreview');
+    const selectedFiles=files.filter(f=> state.selectedFiles.has(f.id));
+    const patient=bindSelections.patient ? patients.find(p=> p.id===bindSelections.patient): null;
+    const category=bindSelections.category ? categories.find(c=> c.id===bindSelections.category): null;
+    const vendor=bindSelections.vendor ? vendors.find(v=> v.id===bindSelections.vendor): null;
+
+    preview.innerHTML=selectedFiles.slice(0, 5).map(f=> {
+            const parts=[];
+
+            if (patient) parts.push(`患者: $ {
+                    patient.name
+                }
+
+                `);
+
+            if (category) parts.push(`分类: $ {
+                    category.name
+                }
+
+                `);
+
+            if (vendor) parts.push(`厂商: $ {
+                    vendor.name
+                }
+
+                `);
+
+            return `<div class="flex items-center gap-2" ><span class="text-gray-600 truncate" style="max-width: 200px;" >$ {
+                f.name
+            }
+
+            </span>$ {
+                parts.length ? '<span class="text-gray-400">→</span>' : ''
+            }
+
+            <span style="color: var(--life-red);" >$ {
+                parts.join(' | ')
+            }
+
+            </span></div>`;
+        }).join('');
+
+    if (selectedFiles.length > 5) {
+        preview.innerHTML+=`<div class="text-gray-400">... 还有 $ {
+            selectedFiles.length - 5
+        }
+
+        个文件</div>`;
+    }
+
+    if (selectedFiles.length===0) {
+        preview.innerHTML='<div class="text-gray-400">请先选择文件</div>';
+    }
+}
+
+function applyBatchBind() {
+    const patient=bindSelections.patient ? patients.find(p=> p.id===bindSelections.patient): null;
+    const category=bindSelections.category ? categories.find(c=> c.id===bindSelections.category): null;
+    const vendor=bindSelections.vendor ? vendors.find(v=> v.id===bindSelections.vendor): null;
+
+    state.selectedFiles.forEach(fileId=> {
+            const file=files.find(f=> f.id===fileId);
+
+            if (file) {
+                if (patient) file.patient=patient.name;
+                if (category) file.category=category.name;
+                if (vendor) file.vendor=vendor.name;
+                if (patient || category || vendor) file.status='bound';
+            }
+        });
+
+    closeBindModal();
+    clearSelection();
+    renderFileTable();
+}
+
+// ==================== 单文件绑定 ====================
+function openSingleBindModal(fileId) {
+    const file=files.find(f=> f.id===fileId);
+    if ( !file) return;
+    state.singleBindFile=file;
+    document.getElementById('singleBindModal').classList.add('show');
+    document.getElementById('singleBindFileName').textContent=file.name;
+
+    document.getElementById('singleBindPatient').value=patients.find(p=> p.name===file.patient)?.id || '';
+    document.getElementById('singleBindCategory').value=categories.find(c=> c.name===file.category)?.id || '';
+    document.getElementById('singleBindVendor').value=vendors.find(v=> v.name===file.vendor)?.id || '';
+
+    // VCF文件时高亮厂商选择
+    const vendorWrap=document.getElementById('singleBindVendorWrap');
+
+    if (file.format==='vcf') {
+        vendorWrap.style.display='';
+    }
+
+    else {
+        vendorWrap.style.display='none';
+    }
+
+    const tagsContainer=document.getElementById('singleBindTags');
+    tagsContainer.innerHTML=tags.map(tag=> ` <button class="tag-chip ${file.tag === tag ? 'selected' : ''}"
+
+        onclick="toggleSingleTag(this, '${tag}')" > $ {
+            tag
+        }
+
+        </button> `).join('');
+}
+
+function closeSingleBindModal() {
+    document.getElementById('singleBindModal').classList.remove('show');
+}
+
+function toggleSingleTag(el, tag) {
+    el.classList.toggle('selected');
+}
+
+function renderSingleBindSelects() {
+    const patientSelect=document.getElementById('singleBindPatient');
+    const categorySelect=document.getElementById('singleBindCategory');
+    const vendorSelect=document.getElementById('singleBindVendor');
+
+    patients.forEach(p=> {
+            patientSelect.innerHTML +=`<option value="${p.id}" >$ {
+                p.name
+            }
+
+            ($ {
+                    p.code
+                })</option>`;
+        });
+
+    categories.forEach(c=> {
+            categorySelect.innerHTML +=`<option value="${c.id}" >$ {
+                c.name
+            }
+
+            </option>`;
+        });
+
+    vendors.forEach(v=> {
+            vendorSelect.innerHTML +=`<option value="${v.id}" >$ {
+                v.name
+            }
+
+            </option>`;
+        });
+}
+
+function applySingleBind() {
+    const file=state.singleBindFile;
+    if ( !file) return;
+
+    const patientId=document.getElementById('singleBindPatient').value;
+    const categoryId=document.getElementById('singleBindCategory').value;
+    const vendorId=document.getElementById('singleBindVendor').value;
+
+    if (patientId) file.patient=patients.find(p=> p.id===patientId)?.name;
+    if (categoryId) file.category=categories.find(c=> c.id===categoryId)?.name;
+    if (vendorId) file.vendor=vendors.find(v=> v.id===vendorId)?.name;
+    if (patientId || categoryId || vendorId) file.status='bound';
+
+    closeSingleBindModal();
+    renderFileTable();
+}
+
+// ==================== 文件夹级绑定患者 ====================
+function populateFolderBindSelect() {
+    const select=document.getElementById('folderBindPatient');
+
+    patients.forEach(p=> {
+            select.innerHTML +=`<option value="${p.id}" >$ {
+                p.name
+            }
+
+            ($ {
+                    p.code
+                })</option>`;
+        });
+}
+
+function bindFolderToPatient() {
+    document.getElementById('folderContextMenu').classList.remove('show');
+    const folderId=state.contextFolder;
+    if ( !folderId) return;
+
+    const folderName=findFolderName(folders, folderId);
+    document.getElementById('folderBindName').textContent=folderName;
+    document.getElementById('folderBindPatient').value='';
+    document.getElementById('folderBindModal').classList.add('show');
+}
+
+function closeFolderBindModal() {
+    document.getElementById('folderBindModal').classList.remove('show');
+}
+
+function applyFolderBind() {
+    const patientId=document.getElementById('folderBindPatient').value;
+
+    if ( !patientId) {
+        ElementUI.Message.warning('请选择患者');
+        return;
+    }
+
+    const patient=patients.find(p=> p.id===patientId);
+    if ( !patient) return;
+
+    // 递归绑定文件夹及其子节点
+    function bindRecursive(nodes, targetId) {
+        for (const node of nodes) {
+            if (node.id===targetId) {
+                node.patient=patient.name;
+                node.patientInherited=false;
+
+                // 递归设置子节点为继承
+                function setChildren(childNodes) {
+                    if ( !childNodes) return;
+
+                    for (const child of childNodes) {
+                        child.patient=patient.name;
+                        child.patientInherited=true;
+                        setChildren(child.children);
+                    }
+                }
+
+                setChildren(node.children);
+                return true;
+            }
+
+            if (node.children && bindRecursive(node.children, targetId)) return true;
+        }
+
+        return false;
+    }
+
+    bindRecursive(folders, state.contextFolder);
+
+    // 同时更新文件夹内文件的患者绑定
+    files.forEach(f=> {
+            if (f.folder===state.contextFolder || isDescendant(state.contextFolder, f.folder)) {
+                f.patient=patient.name;
+                f.status='bound';
+            }
+        });
+
+    closeFolderBindModal();
+    renderFolderTree();
+    renderFileTable();
+}
+
+function isDescendant(parentId, childId) {
+    function findNode(nodes, id) {
+        for (const node of nodes) {
+            if (node.id===id) return node;
+
+            if (node.children) {
+                const found=findNode(node.children, id);
+                if (found) return found;
+            }
+        }
+
+        return null;
+    }
+
+    function checkDescendant(node, targetId) {
+        if ( !node.children) return false;
+
+        for (const child of node.children) {
+            if (child.id===targetId) return true;
+            if (checkDescendant(child, targetId)) return true;
+        }
+
+        return false;
+    }
+
+    const parentNode=findNode(folders, parentId);
+    if ( !parentNode) return false;
+    return checkDescendant(parentNode, childId);
+}
+
+// ==================== VCF 解析（混合模式） ====================
+function openParseConfirm(fileId) {
+    const file=files.find(f=> f.id===fileId);
+    if ( !file) return;
+    state.parseConfirmFile=file;
+    document.getElementById('parseConfirmFileName').textContent=file.name;
+    document.getElementById('parseConfirmVendor').textContent=file.vendor;
+    document.getElementById('parseConfirmModal').classList.add('show');
+}
+
+function closeParseConfirmModal() {
+    document.getElementById('parseConfirmModal').classList.remove('show');
+    state.parseConfirmFile=null;
+}
+
+function confirmParse() {
+    const file=state.parseConfirmFile;
+    if ( !file) return;
+    closeParseConfirmModal();
+    triggerParse(file.id);
+}
+
+function triggerParse(fileId) {
+    const file=files.find(f=> f.id===fileId);
+    if ( !file) return;
+    file.status='parsing';
+    renderFileTable();
+
+    setTimeout(()=> {
+            file.status='parsed';
+            renderFileTable();
+
+            ElementUI.Message.success(`$ {
+                    file.name
+                }
+
+                解析完成`);
+        }
+
+        , 3000);
+}
+
+function batchParseVCF() {
+    state.selectedFiles.forEach(fileId=> {
+            const file=files.find(f=> f.id===fileId);
+
+            if (file && file.format==='vcf' && file.status==='bound') {
+                openParseConfirm(fileId);
+            }
+        });
+}
+
+function showParseLog(fileId) {
+    const file=files.find(f=> f.id===fileId);
+    if ( !file) return;
+    document.getElementById('parseLogFileName').textContent=file.name;
+
+    const logContent=document.getElementById('parseLogContent');
+
+    logContent.innerHTML=` <div class="log-line"><span class="log-time">[11:12:01]</span><span class="log-info">INFO</span>开始解析VCF文件...</div><div class="log-line"><span class="log-time">[11:12:01]</span><span class="log-info">INFO</span>检测厂商: $ {
+        file.vendor
+    }
+
+    </div><div class="log-line"><span class="log-time">[11:12:02]</span><span class="log-info">INFO</span>加载解析器: $ {
+        file.vendor==='华大遗传' ? 'huada_parser v2.1': file.vendor==='海普' ? 'haipu_parser v1.8': 'generic_parser v1.0'
+    }
+
+    </div><div class="log-line"><span class="log-time">[11:12:03]</span><span class="log-info">INFO</span>读取VCF头部信息...</div><div class="log-line"><span class="log-time">[11:12:04]</span><span class="log-info">INFO</span>共发现 12,
+    847 条变异记录</div><div class="log-line"><span class="log-time">[11:12:05]</span><span class="log-success">SUCCESS</span>解析完成，耗时 4.2s</div>`;
+    document.getElementById('parseLogModal').classList.add('show');
+}
+
+function closeParseLogModal() {
+    document.getElementById('parseLogModal').classList.remove('show');
+}
+
+// ==================== 文件操作 ====================
+function previewFile(fileId) {
+    const file=files.find(f=> f.id===fileId);
+
+    if (file) alert(`预览文件: $ {
+            file.name
+        }
+
+        `);
+}
+
+function moveFile(fileId) {
+    const file=files.find(f=> f.id===fileId);
+
+    if (file) alert(`移动文件: $ {
+            file.name
+        }
+
+        `);
+}
+
+function renameFile(fileId) {
+    const file=files.find(f=> f.id===fileId);
+
+    if (file) {
+        const newName=prompt('请输入新文件名:', file.name);
+
+        if (newName && newName !==file.name) {
+            file.name=newName;
+            renderFileTable();
+        }
+    }
+}
+
+function deleteFile(fileId) {
+    if (confirm('确定要删除该文件吗？')) {
+        const idx=files.findIndex(f=> f.id===fileId);
+        if (idx > -1) files.splice(idx, 1);
+        state.selectedFiles.delete(fileId);
+        updateBatchBar();
+        renderFileTable();
+    }
+}
+
+function batchDelete() {
+    if (confirm(`确定要删除选中的 $ {
+                state.selectedFiles.size
+            }
+
+            个文件吗？`)) {
+        state.selectedFiles.forEach(id=> {
+                const idx=files.findIndex(f=> f.id===id);
+                if (idx > -1) files.splice(idx, 1);
+            });
+        clearSelection();
+        renderFileTable();
+    }
+}
+
+// ==================== 文件夹操作 ====================
+function showFolderContext(e, folderId) {
+    e.preventDefault();
+    e.stopPropagation();
+    state.contextFolder=folderId;
+    const menu=document.getElementById('folderContextMenu');
+    menu.style.left=e.clientX+'px';
+    menu.style.top=e.clientY+'px';
+    menu.classList.add('show');
+}
+
+function showNewFolderDialog() {
+    const name=prompt('请输入文件夹名称:');
+
+    if (name) alert(`创建文件夹: $ {
+            name
+        }
+
+        `);
+}
+
+function newSubFolder() {
+    document.getElementById('folderContextMenu').classList.remove('show');
+    const name=prompt('请输入子文件夹名称:');
+
+    if (name) alert(`在 $ {
+            state.contextFolder
+        }
+
+        下创建子文件夹: $ {
+            name
+        }
+
+        `);
+}
+
+function renameFolder() {
+    document.getElementById('folderContextMenu').classList.remove('show');
+    const name=prompt('请输入新文件夹名称:');
+
+    if (name) alert(`重命名文件夹为: $ {
+            name
+        }
+
+        `);
+}
+
+function deleteFolder() {
+    document.getElementById('folderContextMenu').classList.remove('show');
+
+    if (confirm('确定要删除该文件夹吗？')) {
+        alert(`删除文件夹: $ {
+                state.contextFolder
+            }
+
+            `);
+    }
+}
+
+// ==================== 搜索 ====================
+function searchFiles() {
+    const name=document.getElementById('searchName').value;
+    const tag=document.getElementById('searchTag').value;
+    const patient=document.getElementById('searchPatient').value;
+
+    if (name || tag || patient) {
+        ElementUI.Message.info(`搜索条件 - 文件名: $ {
+                name || '全部'
+            }
+
+            , 标签: $ {
+                tag || '全部'
+            }
+
+            , 患者: $ {
+                patient || '全部'
+            }
+
+            `);
+    }
+}
+
+function resetSearch() {
+    document.getElementById('searchName').value='';
+    document.getElementById('searchTag').value='';
+    document.getElementById('searchPatient').value='';
+    renderFileTable();
+}
+
+function showRecycleBin() {
+    alert('回收站功能');
+}
+
+function showUploadHistory() {
+    alert('上传记录功能');
+}
+
+function showTagManager() {
+    alert('文件标签管理功能');
+}
+
+</script></div><script>new Vue({
+    el: '#app'
+});
+</script></body></html>

@@ -1,0 +1,164 @@
+/* ========== 顶部导航栏 ========== */
+.portal-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background-color: #555555;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Logo 区域 */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.navbar-logo {
+    width: 256px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: contain;
+}
+
+.navbar-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 16px;
+    color: #ffffff;
+    white-space: nowrap;
+    letter-spacing: 1px;
+}
+
+/* 菜单区域 */
+.navbar-menu {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 一级菜单项 */
+.navbar-menu-item {
+    position: relative;
+}
+
+.navbar-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 16px;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 14px;
+    color: #e5e5e5;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.navbar-menu-link:hover,
+.navbar-menu-item.active .navbar-menu-link {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.navbar-menu-item.active .navbar-menu-link {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* 下拉箭头 */
+.navbar-menu-link .arrow-icon {
+    font-size: 12px;
+    transition: transform 0.25s ease;
+}
+
+.navbar-menu-item:hover .arrow-icon {
+    transform: rotate(180deg);
+}
+
+/* 下拉菜单 */
+.navbar-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    min-width: 180px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    padding: 8px 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.25s ease;
+    z-index: 1001;
+}
+
+.navbar-menu-item:hover .navbar-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* 下拉菜单项 */
+.navbar-dropdown-item {
+    display: block;
+    padding: 10px 20px;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+    color: #606266;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.navbar-dropdown-item:hover {
+    color: #555555;
+    background-color: rgba(85, 85, 85, 0.06);
+}
+
+/* 下拉菜单分割线 */
+.navbar-dropdown-divider {
+    height: 1px;
+    background-color: #e5e5e5;
+    margin: 4px 0;
+}
+
+/* 响应式适配 */
+@media (max-width: 1200px) {
+    .portal-navbar {
+        padding: 0 24px;
+    }
+
+    .navbar-menu-link {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .portal-navbar {
+        padding: 0 16px;
+    }
+
+    .navbar-title {
+        font-size: 14px;
+    }
+
+    .navbar-menu-link {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+}

@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labway LMOD - 人群管理 v2</title>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="population_v2.css">
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div id="app">
+        <!-- ===== 顶部导航 ===== -->
+        <header class="app-header">
+            <div class="flex items-center gap-10">
+                <div class="app-logo text-xl font-bold">
+                    <span>Labway</span> LMOD
+                </div>
+                <nav class="el-menu--horizontal border-0" style="background: transparent;">
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">科研看板</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">数据集管理</span>
+                    <span class="el-menu-item is-active"
+                        style="color: white; cursor: pointer; border-bottom: 2px solid var(--life-red);">科研队列</span>
+                    <span class="el-menu-item" style="color: #d1d5db; cursor: pointer;">系统配置</span>
+                </nav>
+            </div>
+            <div class="flex items-center gap-3">
+                <i class="ph ph-circle-question text-lg opacity-70"></i>
+                <div class="w-px h-6 bg-gray-500"></div>
+                <span class="text-sm">临床科研中心</span>
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold"
+                    style="background: var(--life-red); color: white;">AD</div>
+            </div>
+        </header>
+
+        <!-- ===== 页面头部渐变 ===== -->
+        <div class="page-header-gradient">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="flex items-center gap-2 text-sm" style="padding-top: 12px; color: rgba(255,255,255,0.6);">
+                    <span style="cursor: pointer; color: rgba(255,255,255,0.9);">科研队列</span>
+                    <i class="ph ph-caret-right text-xs" style="color: rgba(255,255,255,0.4);"></i>
+                    <span style="cursor: pointer; color: rgba(255,255,255,0.9);">{{ cohort.name }}</span>
+                    <i class="ph ph-caret-right text-xs" style="color: rgba(255,255,255,0.4);"></i>
+                    <span style="color: rgba(255,255,255,0.7);">人群管理</span>
+                </div>
+                <div class="py-5 pb-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-xl font-bold" style="color: white;">人群管理</h1>
+                            <p class="text-sm mt-1" style="color: rgba(255,255,255,0.65);">
+                                {{ cohort.name }} · 入组 {{ cohort.currentCount }}/{{ cohort.targetCount }} 人
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <el-button size="small" plain class="rounded-8px"
+                                style="color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);">
+                                <i class="ph ph-upload-simple mr-1"></i> 批量导入
+                            </el-button>
+                            <el-button size="small" plain class="rounded-8px"
+                                style="color: white; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);">
+                                <i class="ph ph-download-simple mr-1"></i> 导出
+                            </el-button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 标签页导航 ===== -->
+        <div style="border-bottom: 1px solid #e5e7eb; background: white;">
+            <div class="max-w-7xl mx-auto px-6">
+                <el-tabs v-model="currentView">
+                    <el-tab-pane label="患者列表" name="list"></el-tab-pane>
+                    <el-tab-pane label="人群分组" name="groups"></el-tab-pane>
+                </el-tabs>
+            </div>
+        </div>
+
+        <!-- ===== 内容区 ===== -->
+        <div class="max-w-7xl mx-auto px-6 py-6">
+
+            <!-- ===== 患者列表 Tab ===== -->
+            <div v-if="currentView === 'list'">
+                <!-- 统计卡片 -->
+                <div class="grid grid-cols-6 gap-3 mb-6">
+                    <div class="stat-card-gradient dark">
+                        <div class="stat-value">{{ statusCounts.all }}</div>
+                        <div class="stat-label">全部</div>
+                    </div>
+                    <div class="stat-card-gradient warm">
+                        <div class="stat-value">{{ statusCounts.pending || 0 }}</div>
+                        <div class="stat-label">待审核</div>
+                    </div>
+                    <div class="stat-card-gradient steel">
+                        <div class="stat-value">{{ statusCounts.enrolled || 0 }}</div>
+                        <div class="stat-label">已入组</div>
+                    </div>
+                    <div class="stat-card-gradient red">
+                        <div class="stat-value">{{ statusCounts.active_followup || 0 }}</div>
+                        <div class="stat-label">活跃随访</div>
+                    </div>
+                    <div class="stat-card-gradient light-red">
+                        <div class="stat-value">{{ statusCounts.failed || 0 }}</div>
+                        <div class="stat-label">筛查失败</div>
+                    </div>
+                    <div class="stat-card-gradient dark">
+                        <div class="stat-value">{{ (statusCounts.dropout || 0) + (statusCounts.endpoint || 0) +
+                            (statusCounts.completed || 0) }}</div>
+                        <div class="stat-label">其他状态</div>
+                    </div>
+                </div>
+
+                <!-- 筛选栏 -->
+                <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+                    <div class="flex items-center gap-4 flex-wrap">
+                        <el-input v-model="searchKeyword" placeholder="搜索患者ID或姓名" clearable prefix-icon="el-icon-search"
+                            style="width: 220px;"></el-input>
+                        <el-select v-model="statusFilter" placeholder="患者状态" clearable style="width: 140px;">
+                            <el-option v-for="s in patientStatuses" :key="s.value" :label="s.label"
+                                :value="s.value"></el-option>
+                        </el-select>
+                        <el-button type="default" icon="el-icon-search" class="rounded-8px">搜索</el-button>
+                        <el-button type="default" plain icon="el-icon-refresh" class="rounded-8px"
+                            @click="searchKeyword=''; statusFilter=''">重置</el-button>
+                    </div>
+                </div>
+
+                <!-- 批量操作栏 -->
+                <div v-if="selectedCount > 0" class="batch-toolbar">
+                    <span class="text-sm text-gray-700">
+                        已选择 <strong class="text-life-red">{{ selectedCount }}</strong> 名患者
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <el-button size="small" type="primary" class="rounded-8px"
+                            style="background: #027a48; border-color: #027a48;" @click="batchApprove">
+                            <i class="ph ph-check-circle mr-1"></i> 批量通过
+                        </el-button>
+                        <el-button size="small" type="danger" class="rounded-8px" plain @click="batchExclude">
+                            <i class="ph ph-x-circle mr-1"></i> 批量排除
+                        </el-button>
+                        <el-button size="small" class="rounded-8px" @click="selectedRows = []">
+                            <i class="ph ph-x mr-1"></i> 取消选择
+                        </el-button>
+                    </div>
+                </div>
+
+                <!-- 患者表格 -->
+                <div class="bg-white rounded-lg border border-gray-200">
+                    <el-table :data="filteredPatients" style="width: 100%"
+                        :header-cell-style="{ background: '#f9fafb', color: '#374151', fontWeight: 600 }"
+                        @selection-change="function(val) { selectedRows = val.map(function(p) { return p.id; }); }">
+                        <el-table-column type="selection" width="40"></el-table-column>
+                        <el-table-column label="患者ID" width="150">
+                            <template slot-scope="scope">
+                                <span class="font-mono text-sm font-medium text-gray-800">{{ scope.row.id }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="姓名" width="100">
+                            <template slot-scope="scope">
+                                <span class="text-gray-800">{{ scope.row.name }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="状态" width="110">
+                            <template slot-scope="scope">
+                                <span class="patient-status" :style="getStatusStyle(scope.row.status)">
+                                    {{ scope.row.statusText }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="gender" label="性别" width="60"></el-table-column>
+                        <el-table-column prop="age" label="年龄" width="60"></el-table-column>
+                        <el-table-column prop="diagnosis" label="诊断" min-width="160"></el-table-column>
+                        <el-table-column label="ECOG" width="60">
+                            <template slot-scope="scope">
+                                <span>{{ scope.row.ecog }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="入组时间" width="160">
+                            <template slot-scope="scope">
+                                <span class="text-sm text-gray-600">{{ scope.row.enrollTime }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="reviewer" label="审核人" width="80"></el-table-column>
+                        <el-table-column label="分组" width="100">
+                            <template slot-scope="scope">
+                                <span class="text-sm"
+                                    :style="{ color: scope.row.group !== '-' ? '#1f2937' : '#9ca3af' }">
+                                    {{ scope.row.group }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="操作" width="120" fixed="right">
+                            <template slot-scope="scope">
+                                <el-button type="text" size="mini" @click="openReview(scope.row)"
+                                    v-if="scope.row.status === 'pending'">
+                                    审核
+                                </el-button>
+                                <el-button type="text" size="mini" disabled v-else>查看</el-button>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="flex items-center justify-between mt-4">
+                    <span class="text-sm text-gray-500">共 <strong>{{ filteredPatients.length }}</strong> 名患者</span>
+                    <el-pagination background layout="prev, pager, next" :total="filteredPatients.length"
+                        :page-size="10"></el-pagination>
+                </div>
+            </div>
+
+            <!-- ===== 人群分组 Tab ===== -->
+            <div v-if="currentView === 'groups'">
+                <div class="grid grid-cols-3 gap-6">
+                    <!-- 左侧分组树 -->
+                    <div class="bg-white rounded-lg border border-gray-200">
+                        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                            <h3 class="text-base font-semibold text-gray-800">
+                                <i class="ph ph-tree-structure mr-1" style="color: var(--life-red);"></i> 分组目录
+                            </h3>
+                            <el-button size="mini" type="text" class="rounded-8px" @click="openGroupModeSelector">
+                                <i class="ph ph-plus mr-1"></i> 新增分组
+                            </el-button>
+                        </div>
+                        <div class="group-tree-scroll">
+                            <template v-for="group in groups">
+                                <!-- 一级节点 -->
+                                <div class="group-tree-node" :class="{ active: selectedGroupId === group.id }"
+                                    @click="selectGroup(group.id)">
+                                    <span class="flex items-center">
+                                        <i class="ph ph-folder-open mr-1"></i> {{ group.name }}
+                                        <span class="group-type-tag"
+                                            :style="{ color: getGroupTypeStyle(group.type).color, background: getGroupTypeStyle(group.type).bg }"
+                                            v-if="group.type !== 'system'">
+                                            {{ getGroupTypeStyle(group.type).label }}
+                                        </span>
+                                    </span>
+                                    <span class="group-count">{{ group.count }}</span>
+                                </div>
+                                <!-- 二级节点 -->
+                                <template v-for="child in group.children">
+                                    <div class="group-tree-node group-indent"
+                                        :class="{ active: selectedGroupId === child.id }"
+                                        @click="selectGroup(child.id)">
+                                        <span class="flex items-center">
+                                            <i class="ph ph-folder mr-1"></i> {{ child.name }}
+                                            <span class="group-type-tag"
+                                                :style="{ color: getGroupTypeStyle(child.type).color, background: getGroupTypeStyle(child.type).bg }"
+                                                v-if="child.type !== 'system'">
+                                                {{ getGroupTypeStyle(child.type).label }}
+                                            </span>
+                                        </span>
+                                        <span class="group-count">{{ child.count }}</span>
+                                    </div>
+                                    <!-- 三级节点 -->
+                                    <template v-for="grandchild in child.children">
+                                        <div class="group-tree-node group-indent-deep"
+                                            :class="{ active: selectedGroupId === grandchild.id }"
+                                            @click="selectGroup(grandchild.id)">
+                                            <span class="flex items-center">
+                                                <i class="ph ph-folder mr-1"></i> {{ grandchild.name }}
+                                                <span class="group-type-tag"
+                                                    :style="{ color: getGroupTypeStyle(grandchild.type).color, background: getGroupTypeStyle(grandchild.type).bg }"
+                                                    v-if="grandchild.type !== 'system'">
+                                                    {{ getGroupTypeStyle(grandchild.type).label }}
+                                                </span>
+                                            </span>
+                                            <span class="group-count">{{ grandchild.count }}</span>
+                                        </div>
+                                    </template>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- 右侧分组患者 -->
+                    <div class="col-span-2 bg-white rounded-lg border border-gray-200">
+                        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                            <h3 class="text-base font-semibold text-gray-800">
+                                <i class="ph ph-users mr-1" style="color: var(--life-red);"></i>
+                                分组患者列表
+                                <span class="text-sm font-normal text-gray-400 ml-2">
+                                    {{ getGroupNameById(selectedGroupId) }} ({{ selectedGroupPatients.length }}人)
+                                </span>
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <el-button size="mini" plain class="rounded-8px">
+                                    <i class="ph ph-arrow-left mr-1"></i> 移出分组
+                                </el-button>
+                                <el-button size="mini" type="primary" class="rounded-8px"
+                                    style="background: var(--life-red); border-color: var(--life-red);">
+                                    <i class="ph ph-arrow-right mr-1"></i> 移入分组
+                                </el-button>
+                            </div>
+                        </div>
+                        <div style="max-height: 420px; overflow-y: auto;">
+                            <el-table :data="selectedGroupPatients" style="width: 100%"
+                                :header-cell-style="{ background: '#f9fafb', color: '#374151', fontWeight: 600 }">
+                                <el-table-column type="selection" width="40"></el-table-column>
+                                <el-table-column label="患者ID" width="150">
+                                    <template slot-scope="scope">
+                                        <span class="font-mono text-sm font-medium text-gray-800">{{ scope.row.id
+                                            }}</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="name" label="姓名" width="100"></el-table-column>
+                                <el-table-column label="状态" width="110">
+                                    <template slot-scope="scope">
+                                        <span class="patient-status" :style="getStatusStyle(scope.row.status)">
+                                            {{ scope.row.statusText }}
+                                        </span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="分组" width="120">
+                                    <template slot-scope="scope">
+                                        <span class="text-sm"
+                                            :style="{ color: scope.row.group !== '-' ? '#1f2937' : '#9ca3af' }">
+                                            {{ scope.row.group }}
+                                        </span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="diagnosis" label="诊断" min-width="160"></el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 分组分布对比面板 ===== -->
+                <div class="distribution-panel">
+                    <!-- 面板头部 -->
+                    <div class="distribution-panel-header">
+                        <div class="distribution-panel-title">
+                            <i class="ph ph-chart-bar"></i> 分组分布对比
+                        </div>
+                    </div>
+
+                    <!-- 控制栏 -->
+                    <div class="distribution-controls">
+                        <div class="control-item">
+                            <span class="control-label">分析维度</span>
+                            <el-select v-model="distDimension" placeholder="选择维度" size="small" style="width: 150px;">
+                                <el-option v-for="d in dimensionOptions" :key="d.value" :label="d.label"
+                                    :value="d.value"></el-option>
+                            </el-select>
+                        </div>
+                        <div class="control-item">
+                            <span class="control-label">分组A</span>
+                            <el-select v-model="distGroupA" placeholder="选择分组" size="small" style="width: 160px;">
+                                <el-option v-for="g in flatGroupOptions" :key="g.id" :label="g.displayName"
+                                    :value="g.id"></el-option>
+                            </el-select>
+                        </div>
+                        <div class="control-item">
+                            <span class="control-label">分组B</span>
+                            <el-select v-model="distGroupB" placeholder="选择分组" size="small" style="width: 160px;">
+                                <el-option v-for="g in flatGroupOptions" :key="g.id" :label="g.displayName"
+                                    :value="g.id"></el-option>
+                            </el-select>
+                        </div>
+                        <div class="control-item">
+                            <div class="exclude-patients-trigger"
+                                :class="{ 'has-excluded': distExcludedPatients.length > 0 }"
+                                @click="excludePanelVisible = !excludePanelVisible">
+                                <i class="ph ph-funnel-simple"></i>
+                                排除患者
+                                <span v-if="distExcludedPatients.length > 0">({{ distExcludedPatients.length }})</span>
+                            </div>
+                        </div>
+                        <div class="control-item">
+                            <span class="control-label">图表类型</span>
+                            <div class="chart-type-tabs">
+                                <div class="chart-type-tab" :class="{ active: chartType === 'pie' }"
+                                    @click="chartType = 'pie'">饼图</div>
+                                <div class="chart-type-tab" :class="{ active: chartType === 'bar' }"
+                                    @click="chartType = 'bar'">直方图</div>
+                                <div class="chart-type-tab" :class="{ active: chartType === 'line' }"
+                                    @click="chartType = 'line'">分布图</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 排除患者面板 -->
+                    <div v-if="excludePanelVisible && distGroupA && distGroupB" class="distribution-controls"
+                        style="padding: 0; border-bottom: 1px solid #e5e7eb; background: white;">
+                        <div class="exclude-panel" style="width: 100%; margin: 0; border: none; border-radius: 0;">
+                            <div class="exclude-panel-header">
+                                <span><i class="ph ph-funnel-simple mr-1"></i> 选择排除的患者（仅影响图表展示，不改变分组状态）</span>
+                                <div class="flex items-center gap-2">
+                                    <el-button type="text" size="mini"
+                                        @click="distExcludedPatients = []; updateDistributionCharts();"
+                                        v-if="distExcludedPatients.length > 0">恢复全部</el-button>
+                                    <el-button type="text" size="mini" @click="excludePanelVisible = false">
+                                        <i class="ph ph-x"></i>
+                                    </el-button>
+                                </div>
+                            </div>
+                            <div class="exclude-panel-list">
+                                <div v-for="p in getCombinedPatientsForExclude()" :key="'exc-'+p.id"
+                                    class="exclude-patient-row"
+                                    :class="{ excluded: distExcludedPatients.indexOf(p.id) !== -1 }"
+                                    @click="toggleExcludePatient(p.id)">
+                                    <el-checkbox :value="distExcludedPatients.indexOf(p.id) !== -1"
+                                        @click.native.stop="toggleExcludePatient(p.id)"></el-checkbox>
+                                    <span class="exclude-patient-info font-mono text-sm">{{ p.id }}</span>
+                                    <span class="exclude-patient-info">{{ p.name }}</span>
+                                    <span class="exclude-patient-info">{{ p.age }}岁</span>
+                                    <span class="exclude-patient-info">{{ p.gender }}</span>
+                                    <span class="exclude-patient-info text-sm text-gray-500">{{ p.diagnosis }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 图表区域 -->
+                    <div class="distribution-charts">
+                        <!-- 未选择分组时的空状态 -->
+                        <div v-if="!distGroupA || !distGroupB" class="distribution-empty">
+                            <i class="ph ph-chart-line-up"></i>
+                            <p>请选择分组A和分组B以查看分布对比</p>
+                        </div>
+
+                        <!-- 排除提示 -->
+                        <div v-if="distExcludedPatients.length > 0" class="mb-3 flex items-center gap-2">
+                            <span
+                                style="font-size: 12px; color: #92400e; background: #fffbeb; padding: 3px 8px; border-radius: 4px; border: 1px solid #fde68a;">
+                                <i class="ph ph-info mr-1"></i> 已排除 {{ distExcludedPatients.length }} 名患者的数据，图表不包含被排除患者
+                            </span>
+                        </div>
+
+                        <!-- 图表对比 -->
+                        <div>
+                            <div class="chart-comparison-grid">
+                                <!-- 分组A 图表卡片 -->
+                                <div class="chart-card">
+                                    <div class="chart-card-header group-a">
+                                        <span class="chart-card-group-name group-a">
+                                            <span class="chart-card-group-badge group-a">A</span>
+                                            {{ getGroupNameById(distGroupA) }}
+                                        </span>
+                                        <span class="chart-card-count">{{ getGroupPatientCount(distGroupA) }} 人</span>
+                                    </div>
+                                    <div class="chart-container" id="chartA"></div>
+                                </div>
+                                <!-- 分组B 图表卡片 -->
+                                <div class="chart-card">
+                                    <div class="chart-card-header group-b">
+                                        <span class="chart-card-group-name group-b">
+                                            <span class="chart-card-group-badge group-b">B</span>
+                                            {{ getGroupNameById(distGroupB) }}
+                                        </span>
+                                        <span class="chart-card-count">{{ getGroupPatientCount(distGroupB) }} 人</span>
+                                    </div>
+                                    <div class="chart-container" id="chartB"></div>
+                                </div>
+                            </div>
+
+                            <!-- 统计摘要（仅年龄分布时展示） -->
+                            <div v-if="distDimension === 'age'" class="stats-summary">
+                                <div class="stats-summary-title">
+                                    <i class="ph ph-calculator"></i> 统计摘要
+                                </div>
+                                <div class="stats-summary-grid">
+                                    <div class="stats-group-card group-a">
+                                        <div class="stats-group-card-title group-a">
+                                            {{ getGroupNameById(distGroupA) }}
+                                        </div>
+                                        <div class="stats-metrics">
+                                            <div class="stats-metric-item">
+                                                <div class="stats-metric-value">{{ statsA.mean }}</div>
+                                                <div class="stats-metric-label">均值</div>
+                                            </div>
+                                            <div class="stats-metric-item">
+                                                <div class="stats-metric-value">{{ statsA.median }}</div>
+                                                <div class="stats-metric-label">中位数</div>
+                                            </div>
+                                            <div class="stats-metric-item">
+                                                <div class="stats-metric-value">{{ statsA.std }}</div>
+                                                <div class="stats-metric-label">标准差</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stats-group-card group-b">
+                                        <div class="stats-group-card-title group-b">
+                                            {{ getGroupNameById(distGroupB) }}
+                                        </div>
+                                        <div class="stats-metrics">
+                                            <div class="stats-metric-item">
+                                                <div class="stats-metric-value">{{ statsB.mean }}</div>
+                                                <div class="stats-metric-label">均值</div>
+                                            </div>
+                                            <div class="stats-metric-item">
+                                                <div class="stats-metric-value">{{ statsB.median }}</div>
+                                                <div class="stats-metric-label">中位数</div>
+                                            </div>
+                                            <div class="stats-metric-item">
+                                                <div class="stats-metric-value">{{ statsB.std }}</div>
+                                                <div class="stats-metric-label">标准差</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 患者审核弹窗 ===== -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="reviewDialogVisible"
+            @click.self="reviewDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-640px shadow-xl">
+                <div class="modal-header steel">
+                    <i class="ph ph-clipboard-text mr-2"></i> 患者入组审核
+                </div>
+                <div class="modal-body" v-if="currentReviewPatient">
+                    <div class="mb-5 pb-4 border-b border-gray-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold"
+                                style="background: rgba(197,40,92,0.1); color: var(--life-red);">
+                                {{ currentReviewPatient.name.charAt(0) }}
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-800">{{ currentReviewPatient.name }}</div>
+                                <div class="text-sm text-gray-500">
+                                    {{ currentReviewPatient.id }} · {{ currentReviewPatient.gender }} · {{
+                                    currentReviewPatient.age }}岁
+                                </div>
+                            </div>
+                            <span class="patient-status ml-auto" :style="getStatusStyle(currentReviewPatient.status)">
+                                {{ currentReviewPatient.statusText }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mt-4 text-sm">
+                            <div>
+                                <span class="text-gray-500">诊断</span>
+                                <div class="font-medium text-gray-800 mt-0.5">{{ currentReviewPatient.diagnosis }}</div>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">ECOG评分</span>
+                                <div class="font-medium text-gray-800 mt-0.5">{{ currentReviewPatient.ecog }}</div>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">入组时间</span>
+                                <div class="font-medium text-gray-800 mt-0.5">{{ currentReviewPatient.enrollTime }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-3">
+                            <i class="ph ph-check-square mr-1" style="color: var(--life-red);"></i> 纳排条件匹配详情
+                        </h4>
+                        <div class="mb-3">
+                            <div class="text-xs font-semibold text-green-700 mb-2 flex items-center gap-1">
+                                <i class="ph ph-check-circle"></i> 纳入条件
+                            </div>
+                            <div v-for="(item, idx) in criteriaMatch.inclusion" :key="'inc-'+idx"
+                                class="criteria-match-row">
+                                <div class="criteria-match-icon" :class="item.matched ? 'pass' : 'fail'">
+                                    <i :class="item.matched ? 'ph ph-check' : 'ph ph-x'"></i>
+                                </div>
+                                <span class="font-medium text-gray-700">{{ item.field }}</span>
+                                <span class="text-gray-400">{{ item.operator }}</span>
+                                <span class="text-life-red font-medium">{{ item.value }}</span>
+                                <span class="text-gray-400 mx-1">→</span>
+                                <span class="text-gray-600">实际值: <strong>{{ item.actual }}</strong></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-red-700 mb-2 flex items-center gap-1">
+                                <i class="ph ph-x-circle"></i> 排除条件
+                            </div>
+                            <div v-for="(item, idx) in criteriaMatch.exclusion" :key="'exc-'+idx"
+                                class="criteria-match-row">
+                                <div class="criteria-match-icon" :class="item.matched ? 'fail' : 'pass'">
+                                    <i :class="item.matched ? 'ph ph-x' : 'ph ph-check'"></i>
+                                </div>
+                                <span class="font-medium text-gray-700">{{ item.field }}</span>
+                                <span class="text-gray-400">{{ item.operator }}</span>
+                                <span class="text-life-red font-medium">{{ item.value }}</span>
+                                <span class="text-gray-400 mx-1">→</span>
+                                <span class="text-gray-600">实际值: <strong>{{ item.actual }}</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="excludeForm.reason" class="mt-4 pt-4 border-t border-gray-100">
+                        <el-form label-width="80px">
+                            <el-form-item label="排除原因">
+                                <el-select v-model="excludeForm.reason" placeholder="请选择排除原因" class="w-full">
+                                    <el-option v-for="r in excludeReasons" :key="r.value" :label="r.label"
+                                        :value="r.value"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="备注">
+                                <el-input type="textarea" :rows="2" v-model="excludeForm.note"
+                                    placeholder="请输入排除备注（可选）"></el-input>
+                            </el-form-item>
+                        </el-form>
+                    </div>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="reviewDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="warning" plain class="rounded-8px"
+                        @click="excludeForm.reason = excludeForm.reason || 'not_inclusion'">
+                        <i class="ph ph-x-circle mr-1"></i> 排除
+                    </el-button>
+                    <el-button type="primary" class="rounded-8px" style="background: #027a48; border-color: #027a48;"
+                        @click="approvePatient">
+                        <i class="ph ph-check-circle mr-1"></i> 通过入组
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 批量排除确认弹窗 ===== -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="batchActionVisible"
+            @click.self="batchActionVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-420px shadow-xl">
+                <div class="modal-header dark">
+                    <i class="ph ph-warning mr-2"></i> 批量排除确认
+                </div>
+                <div class="modal-body text-center py-6">
+                    <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center"
+                        style="background: rgba(197,40,92,0.1);">
+                        <i class="ph ph-warning-duotone text-3xl" style="color: var(--life-red);"></i>
+                    </div>
+                    <p class="text-gray-800 font-medium mb-2">确认批量排除 {{ selectedCount }} 名患者？</p>
+                    <p class="text-sm text-gray-500">排除后状态将变更为「筛查失败」，此操作不可撤销。</p>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="batchActionVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="danger" class="rounded-8px" @click="confirmBatchExclude">
+                        <i class="ph ph-x-circle mr-1"></i> 确认排除
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== V2：分组方式选择弹窗 ===== -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="groupModeDialogVisible"
+            @click.self="groupModeDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content relative z-10 w-560px shadow-xl">
+                <div class="modal-header red">
+                    <i class="ph ph-plus-circle mr-2"></i> 新增分组
+                </div>
+                <div class="modal-body">
+                    <p class="text-sm text-gray-500 mb-4">请选择分组方式：</p>
+                    <div class="group-mode-cards">
+                        <div class="group-mode-card" :class="{ selected: groupMode === 'custom' }"
+                            @click="groupMode = 'custom'">
+                            <div class="mode-icon custom">
+                                <i class="ph ph-pencil-simple"></i>
+                            </div>
+                            <div class="mode-title">自定义创建组</div>
+                            <div class="mode-desc">手动创建分组并选择患者加入，适合实验分组、风险分层等场景</div>
+                        </div>
+                        <div class="group-mode-card" :class="{ selected: groupMode === 'auto' }"
+                            @click="groupMode = 'auto'">
+                            <div class="mode-icon auto">
+                                <i class="ph ph-magic-wand"></i>
+                            </div>
+                            <div class="mode-title">按字段自动分组</div>
+                            <div class="mode-desc">基于性别、年龄、诊断等字段自动创建分组，快速完成人群划分</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="groupModeDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="primary" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);" @click="confirmGroupMode"
+                        :disabled="!groupMode">
+                        下一步 <i class="ph ph-arrow-right ml-1"></i>
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== V2：自定义创建组向导弹窗 ===== -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="customGroupDialogVisible"
+            @click.self="customGroupDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content modal-xl relative z-10 shadow-xl">
+                <div class="modal-header steel">
+                    <i class="ph ph-pencil-simple mr-2"></i> 自定义创建组
+                </div>
+                <div class="modal-body">
+                    <!-- 步骤条 -->
+                    <div class="wizard-steps">
+                        <div class="wizard-step" :class="{ active: customStep === 1, done: customStep > 1 }">
+                            <div class="wizard-step-num">
+                                <i v-if="customStep > 1" class="ph ph-check"></i>
+                                <span v-else>1</span>
+                            </div>
+                            <span class="wizard-step-label">创建分组信息</span>
+                        </div>
+                        <div class="wizard-step-line" :class="{ done: customStep > 1 }"></div>
+                        <div class="wizard-step" :class="{ active: customStep === 2 }">
+                            <div class="wizard-step-num">2</div>
+                            <span class="wizard-step-label">添加患者</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: 创建分组信息 -->
+                    <div v-if="customStep === 1">
+                        <div class="group-form-section">
+                            <label class="form-label">分组名称 <span class="required">*</span></label>
+                            <el-input v-model="customForm.name" placeholder="如：实验组C、高风险组" maxlength="20"
+                                show-word-limit></el-input>
+                        </div>
+                        <div class="group-form-section">
+                            <label class="form-label">父级分组</label>
+                            <el-select v-model="customForm.parentId" placeholder="选择父级分组（默认全部患者）" class="w-full"
+                                clearable>
+                                <el-option v-for="g in flatGroupOptions" :key="g.id" :label="g.displayName"
+                                    :value="g.id"></el-option>
+                            </el-select>
+                            <div class="form-hint">不选择则默认挂在「全部患者」下</div>
+                        </div>
+                        <div class="group-form-section">
+                            <label class="form-label">分组描述</label>
+                            <el-input type="textarea" :rows="3" v-model="customForm.description"
+                                placeholder="请输入分组描述（可选）"></el-input>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: 添加患者 -->
+                    <div v-if="customStep === 2">
+                        <div class="mb-3">
+                            <el-input v-model="patientPickSearch" placeholder="搜索患者ID或姓名" clearable
+                                prefix-icon="el-icon-search" size="small" style="width: 240px;"></el-input>
+                        </div>
+                        <div class="patient-pick-list">
+                            <div class="patient-pick-header">
+                                <span></span>
+                                <span>患者ID</span>
+                                <span>姓名</span>
+                                <span>性别</span>
+                                <span>年龄</span>
+                                <span>诊断</span>
+                            </div>
+                            <div v-for="p in filteredUnassignedPatients" :key="p.id" class="patient-pick-row"
+                                :class="{ selected: customForm.patientIds.indexOf(p.id) !== -1 }"
+                                @click="toggleCustomPatient(p.id)">
+                                <el-checkbox :value="customForm.patientIds.indexOf(p.id) !== -1"
+                                    @click.native.stop="toggleCustomPatient(p.id)"></el-checkbox>
+                                <span class="font-mono text-sm text-gray-700">{{ p.id }}</span>
+                                <span class="text-gray-800">{{ p.name }}</span>
+                                <span class="text-gray-600">{{ p.gender }}</span>
+                                <span class="text-gray-600">{{ p.age }}</span>
+                                <span class="text-gray-600 text-sm">{{ p.diagnosis }}</span>
+                            </div>
+                        </div>
+                        <div class="selected-count-bar">
+                            <span>已选择 <strong>{{ customForm.patientIds.length }}</strong> 名患者</span>
+                            <el-button type="text" size="mini" @click="customForm.patientIds = []"
+                                v-if="customForm.patientIds.length > 0">清空选择</el-button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="customGroupDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button v-if="customStep === 2" class="rounded-8px" @click="customStep = 1">
+                        <i class="ph ph-arrow-left mr-1"></i> 上一步
+                    </el-button>
+                    <el-button v-if="customStep === 1" type="primary" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);" @click="goToCustomStep2"
+                        :disabled="!customForm.name">
+                        下一步 <i class="ph ph-arrow-right ml-1"></i>
+                    </el-button>
+                    <el-button v-if="customStep === 2" type="primary" class="rounded-8px"
+                        style="background: #027a48; border-color: #027a48;" @click="confirmCustomGroup">
+                        <i class="ph ph-check-circle mr-1"></i> 确认创建
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== V2：按字段自动分组弹窗 ===== -->
+        <div class="fixed inset-0 z-50 flex items-center justify-center" v-if="autoGroupDialogVisible"
+            @click.self="autoGroupDialogVisible = false">
+            <div class="fixed inset-0 bg-black bg-opacity-50"></div>
+            <div class="modal-content modal-lg relative z-10 shadow-xl">
+                <div class="modal-header steel">
+                    <i class="ph ph-magic-wand mr-2"></i> 按字段自动分组
+                </div>
+                <div class="modal-body">
+                    <div class="group-form-section">
+                        <label class="form-label">选择分组字段 <span class="required">*</span></label>
+                        <el-select v-model="autoFormField" placeholder="选择字段" class="w-full"
+                            @change="onAutoFieldChange">
+                            <el-option v-for="f in groupableFields" :key="f.value" :label="f.label"
+                                :value="f.value"></el-option>
+                        </el-select>
+                    </div>
+
+                    <!-- 年龄区间配置 -->
+                    <div v-if="autoFormField === 'age'" class="group-form-section">
+                        <label class="form-label">年龄区间配置</label>
+                        <div class="age-bin-config">
+                            <div v-for="(bin, idx) in autoFormAgeBins" :key="idx" class="age-bin-row">
+                                <span class="bin-label">区间 {{ idx + 1 }}</span>
+                                <el-input-number v-model="bin.min" :min="0" :max="200" size="mini" style="width: 90px;"
+                                    controls-position="right"></el-input-number>
+                                <span class="bin-separator">~</span>
+                                <el-input-number v-model="bin.max" :min="0" :max="200" size="mini" style="width: 90px;"
+                                    controls-position="right"></el-input-number>
+                                <el-input v-model="bin.name" size="mini" style="width: 100px;"
+                                    placeholder="区间名称"></el-input>
+                                <el-button type="text" size="mini" icon="el-icon-delete"
+                                    @click="autoFormAgeBins.splice(idx, 1)"
+                                    v-if="autoFormAgeBins.length > 1"></el-button>
+                            </div>
+                            <div class="add-bin-btn" @click="addAgeBin">
+                                <i class="ph ph-plus"></i> 添加区间
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分组预览 -->
+                    <div v-if="autoGroupPreview.length > 0" class="group-form-section">
+                        <label class="form-label">分组预览</label>
+                        <div class="auto-group-preview">
+                            <div class="auto-group-preview-header">
+                                <i class="ph ph-eye"></i> 将生成以下 {{ autoGroupPreview.length }} 个分组
+                            </div>
+                            <div v-for="(item, idx) in autoGroupPreview" :key="idx" class="auto-group-preview-item">
+                                <div class="auto-group-name">
+                                    <span class="auto-group-color-dot"
+                                        :style="{ background: autoGroupColors[idx % autoGroupColors.length] }"></span>
+                                    {{ item.name }}
+                                </div>
+                                <span class="auto-group-count">{{ item.count }} 人</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-lg" style="background: #f0f9ff; border: 1px solid #bae6fd;">
+                        <p class="text-sm" style="color: #0369a1;">
+                            <i class="ph ph-info mr-1"></i>
+                            自动分组将基于所选字段对当前队列中所有患者进行分类，创建对应的分组树节点。分组创建后仍可手动调整。
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer flex justify-end gap-2">
+                    <el-button @click="autoGroupDialogVisible = false" class="rounded-8px">取消</el-button>
+                    <el-button type="primary" class="rounded-8px"
+                        style="background: var(--life-red); border-color: var(--life-red);" @click="confirmAutoGroup"
+                        :disabled="!autoFormField || autoGroupPreview.length === 0">
+                        <i class="ph ph-check-circle mr-1"></i> 确认自动分组
+                    </el-button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="population_v2.data.js"></script>
+    <script src="population_v2.js"></script>
+</body>
+
+</html>

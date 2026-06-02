@@ -1,0 +1,130 @@
+/* ========== 底部信息栏 ========== */
+.portal-footer {
+    background-color: #555555;
+    padding: 40px 40px 32px;
+    color: #e5e5e5;
+    margin-top: auto;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* 左侧：中心信息 */
+.footer-info {
+    flex: 1;
+}
+
+.footer-info-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 16px;
+    color: #ffffff;
+    margin-bottom: 16px;
+}
+
+.footer-info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+    color: #b3b3b3;
+}
+
+.footer-info-item i {
+    font-size: 16px;
+    color: #b3b3b3;
+    flex-shrink: 0;
+}
+
+/* 中间：快捷链接 */
+.footer-links {
+    flex: 1;
+}
+
+.footer-links-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 16px;
+    color: #ffffff;
+    margin-bottom: 16px;
+}
+
+.footer-links-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+}
+
+.footer-links-list a {
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 13px;
+    color: #b3b3b3;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-links-list a:hover {
+    color: #ffffff;
+}
+
+/* 右侧：二维码 */
+.footer-qrcode {
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.footer-qrcode-title {
+    font-family: "HarmonyOS Sans SC Bold", sans-serif;
+    font-size: 16px;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.footer-qrcode-img {
+    width: 120px;
+    height: 120px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #b3b3b3;
+    font-size: 12px;
+}
+
+/* 底部版权 */
+.footer-copyright {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 24px;
+    padding-top: 16px;
+    text-align: center;
+    font-family: "HarmonyOS Sans SC Medium", sans-serif;
+    font-size: 12px;
+    color: #b3b3b3;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .footer-info-item {
+        justify-content: center;
+    }
+
+    .footer-links-list {
+        grid-template-columns: 1fr;
+    }
+}

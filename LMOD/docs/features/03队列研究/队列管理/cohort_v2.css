@@ -1,0 +1,537 @@
+/* ===== CSS Variables ===== */
+:root {
+    --life-red: rgb(197, 40, 92);
+    --life-red-90: rgba(197, 40, 92, 0.9);
+    --life-red-10: rgba(197, 40, 92, 0.1);
+    --light-red: rgb(213, 133, 145);
+    --dark-gray: rgb(62, 58, 57);
+    --quality-gray: rgb(179, 179, 179);
+    --quality-light-gray: rgb(229, 229, 229);
+}
+
+/* ===== 顶部导航 ===== */
+.app-header {
+    height: 52px;
+    background: var(--dark-gray);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    color: white;
+}
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'HarmonyOS Sans SC Medium', sans-serif;
+}
+
+.app-logo span {
+    color: var(--life-red);
+}
+
+/* ===== 队列卡片 ===== */
+.cohort-card {
+    transition: all 0.2s;
+    cursor: default;
+}
+
+.cohort-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== 状态标签 ===== */
+.status-tag {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status-open {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.status-locked {
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.status-followup {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.status-closed {
+    background: #f2f4f7;
+    color: #667085;
+}
+
+.status-pending {
+    background: #fff8e5;
+    color: #b54708;
+}
+
+.status-active {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+/* ===== 进度条 ===== */
+.progress-bar {
+    height: 6px;
+    background: #f2f4f7;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar .fill {
+    height: 100%;
+    background: var(--life-red);
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+
+/* ===== 队列详情页 - 顶部概览 ===== */
+.cohort-detail-header {
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.cohort-detail-title {
+    padding: 20px 0 16px;
+}
+
+.cohort-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+}
+
+.cohort-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.cohort-meta-item i {
+    font-size: 16px;
+    color: #9ca3af;
+}
+
+/* ===== 标签页导航 ===== */
+.detail-tabs {
+    border-bottom: 1px solid #e5e7eb;
+    background: white;
+}
+
+.detail-tabs .el-tabs__header {
+    margin: 0;
+    padding: 0 24px;
+}
+
+/* ===== 成员表格 ===== */
+.member-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--life-red);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.member-avatar.pending {
+    background: var(--quality-gray);
+}
+
+/* ===== 活动日志 ===== */
+.activity-timeline-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    position: relative;
+}
+
+.activity-timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 40px;
+    bottom: -12px;
+    width: 1px;
+    background: #e5e7eb;
+}
+
+.activity-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.activity-dot.config {
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.activity-dot.enroll {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.activity-dot.followup {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.activity-dot.data {
+    background: #f9f5ff;
+    color: #6941c6;
+}
+
+.activity-dot.member {
+    background: #fff8e5;
+    color: #b54708;
+}
+
+.activity-dot.lock {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-content .action-text {
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.activity-content .action-time {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+/* ===== 纳排条件展示 ===== */
+.criteria-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.criteria-header {
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.criteria-header.inclusion {
+    background: #ecfdf3;
+    color: #027a48;
+    border-bottom: 1px solid #d1fae5;
+}
+
+.criteria-header.exclusion {
+    background: #fef3f2;
+    color: #b42318;
+    border-bottom: 1px solid #fecdd3;
+}
+
+.criteria-body {
+    padding: 12px 16px;
+}
+
+.criteria-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #374151;
+}
+
+.criteria-row .logic-tag {
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.logic-tag.and {
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.logic-tag.or {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+/* ===== 权限矩阵弹窗 ===== */
+.permission-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.permission-grid th {
+    padding: 10px 12px;
+    text-align: left;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+    color: #374151;
+}
+
+.permission-grid td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #4b5563;
+}
+
+.permission-grid tr:hover {
+    background: #fafafa;
+}
+
+.perm-check {
+    color: #027a48;
+    font-size: 16px;
+}
+
+.perm-cross {
+    color: #dc2626;
+    font-size: 16px;
+}
+
+/* ===== 概览统计卡片 ===== */
+.overview-stat-card {
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: white;
+}
+
+.overview-stat-card .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.overview-stat-card .stat-label {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+/* ===== 渐变叠底统计卡片 ===== */
+.stat-card-gradient {
+    padding: 16px;
+    border-radius: 8px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    opacity: 0.12;
+    background: white;
+}
+
+.stat-card-gradient .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    position: relative;
+}
+
+.stat-card-gradient .stat-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 4px;
+    position: relative;
+}
+
+.stat-card-gradient.red {
+    background: linear-gradient(135deg, #c5285c, #e84670);
+}
+
+.stat-card-gradient.dark {
+    background: linear-gradient(135deg, #3e3a39, #3d4a5b);
+}
+
+.stat-card-gradient.steel {
+    background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.stat-card-gradient.light-red {
+    background: linear-gradient(135deg, #d58591, #c5285c);
+}
+
+.stat-card-gradient.gray {
+    background: linear-gradient(135deg, #667085, #98a2b3);
+}
+
+/* ===== 概览统计卡片（浅色渐变叠底） ===== */
+.overview-stat-card-gradient {
+    padding: 16px;
+    border-radius: 8px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.overview-stat-card-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    opacity: 0.15;
+    background: white;
+}
+
+.overview-stat-card-gradient .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    position: relative;
+}
+
+.overview-stat-card-gradient .stat-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 4px;
+    position: relative;
+}
+
+.overview-stat-card-gradient.red-soft {
+    background: linear-gradient(135deg, #e84670, #c5285c);
+}
+
+.overview-stat-card-gradient.dark-soft {
+    background: linear-gradient(135deg, #4a5568, #2d3748);
+}
+
+.overview-stat-card-gradient.steel-soft {
+    background: linear-gradient(135deg, #475569, #1e293b);
+}
+
+.overview-stat-card-gradient.warm-soft {
+    background: linear-gradient(135deg, #d58591, #b35a6e);
+}
+
+/* ===== 队列详情页头部渐变 ===== */
+.cohort-detail-header-gradient {
+    background: linear-gradient(135deg, #3e3a39 0%, #3d4a5b 50%, #1e293b 100%);
+    color: white;
+}
+
+.cohort-detail-header-gradient .cohort-meta-item {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.cohort-detail-header-gradient .cohort-meta-item i {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* ===== 弹窗样式 ===== */
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 16px 24px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-header.red {
+    background: linear-gradient(135deg, #c5285c, #e84670);
+}
+
+.modal-header.dark {
+    background: linear-gradient(135deg, #3e3a39, #3d4a5b);
+}
+
+.modal-header.steel {
+    background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.modal-body {
+    background: white;
+    padding: 24px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    background: white;
+    padding: 16px 24px;
+    border-top: 1px solid #f5f5f5;
+}
+
+/* ===== ElementUI 组件圆角覆盖 ===== */
+.el-button {
+    border-radius: 8px !important;
+}
+
+.el-input__inner,
+.el-select .el-input__inner {
+    border-radius: 8px !important;
+}
+
+.el-input--small .el-input__inner {
+    border-radius: 8px !important;
+}
+
+.el-input--mini .el-input__inner {
+    border-radius: 8px !important;
+}
+
+/* ===== 工具类 ===== */
+.text-life-red {
+    color: var(--life-red);
+}
+
+.bg-life-red {
+    background: var(--life-red);
+}
+
+.border-life-red {
+    border-color: var(--life-red);
+}
+
+.w-full {
+    width: 100%;
+}

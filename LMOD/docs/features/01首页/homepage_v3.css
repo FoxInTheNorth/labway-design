@@ -1,0 +1,486 @@
+/* ===== CSS Variables ===== */
+:root {
+    --life-red: rgb(197, 40, 92);
+    --life-red-90: rgba(197, 40, 92, 0.9);
+    --life-red-10: rgba(197, 40, 92, 0.1);
+    --light-red: rgb(213, 133, 145);
+    --dark-gray: rgb(62, 58, 57);
+    --quality-gray: rgb(179, 179, 179);
+    --quality-light-gray: rgb(229, 229, 229);
+}
+
+body {
+    background-color: #f4f7f9;
+    font-family: "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans SC", sans-serif;
+    color: #334155;
+    margin: 0;
+}
+
+/* ===== 顶部导航 ===== */
+.app-header {
+    height: 52px;
+    background: var(--dark-gray);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'HarmonyOS Sans SC Medium', sans-serif;
+}
+
+.app-logo span {
+    color: var(--life-red);
+}
+
+/* ===== Hero Banner 区域 ===== */
+.hero-banner {
+    background: linear-gradient(135deg, #1a1f2e 0%, #2d3a4b 40%, #1e293b 70%, #0f172a 100%);
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+}
+
+/* 多层径向光晕 */
+.hero-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        radial-gradient(ellipse at 10% 60%, rgba(197, 40, 92, 0.2) 0%, transparent 45%),
+        radial-gradient(ellipse at 90% 40%, rgba(197, 40, 92, 0.12) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
+        radial-gradient(ellipse at 30% 80%, rgba(124, 58, 237, 0.06) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(197, 40, 92, 0.3), transparent);
+    z-index: 2;
+}
+
+/* ===== DNA 双螺旋容器 ===== */
+.dna-container {
+    position: absolute;
+    right: -30px;
+    top: 0;
+    bottom: 0;
+    width: 450px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* DNA 双螺旋 SVG 滚动动画 */
+.dna-helix {
+    position: absolute;
+    right: 20px;
+    top: 0;
+    width: 200px;
+    height: 600px;
+    animation: helixScroll 8s linear infinite;
+}
+
+.dna-helix-shadow {
+    position: absolute;
+    right: 20px;
+    top: -600px;
+    width: 200px;
+    height: 600px;
+    animation: helixScroll 8s linear infinite;
+}
+
+@keyframes helixScroll {
+    0% {
+        transform: translateY(0);
+    }
+
+    100% {
+        transform: translateY(600px);
+    }
+}
+
+/* DNA strand 样式 */
+.dna-strand-a {
+    stroke: rgba(197, 40, 92, 0.6);
+    stroke-width: 3;
+    fill: none;
+}
+
+.dna-strand-b {
+    stroke: rgba(213, 133, 145, 0.4);
+    stroke-width: 2.5;
+    fill: none;
+}
+
+.dna-base-pair {
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 1;
+}
+
+.dna-node {
+    fill: rgba(197, 40, 92, 0.5);
+}
+
+.dna-node-light {
+    fill: rgba(213, 133, 145, 0.35);
+}
+
+/* 浮动光点粒子 */
+.hero-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hero-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(213, 133, 145, 0.5);
+    animation: particleRise linear infinite;
+}
+
+.hero-particle:nth-child(1) {
+    width: 3px;
+    height: 3px;
+    right: 15%;
+    top: 80%;
+    animation-duration: 7s;
+    animation-delay: 0s;
+}
+
+.hero-particle:nth-child(2) {
+    width: 2px;
+    height: 2px;
+    right: 25%;
+    top: 90%;
+    animation-duration: 9s;
+    animation-delay: 1s;
+    background: rgba(197, 40, 92, 0.4);
+}
+
+.hero-particle:nth-child(3) {
+    width: 4px;
+    height: 4px;
+    right: 35%;
+    top: 85%;
+    animation-duration: 6s;
+    animation-delay: 2s;
+}
+
+.hero-particle:nth-child(4) {
+    width: 2px;
+    height: 2px;
+    right: 8%;
+    top: 70%;
+    animation-duration: 10s;
+    animation-delay: 0.5s;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.hero-particle:nth-child(5) {
+    width: 3px;
+    height: 3px;
+    right: 42%;
+    top: 95%;
+    animation-duration: 8s;
+    animation-delay: 3s;
+}
+
+.hero-particle:nth-child(6) {
+    width: 2px;
+    height: 2px;
+    right: 55%;
+    top: 75%;
+    animation-duration: 11s;
+    animation-delay: 1.5s;
+    background: rgba(124, 58, 237, 0.3);
+}
+
+@keyframes particleRise {
+    0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.8;
+    }
+
+    90% {
+        opacity: 0.3;
+    }
+
+    100% {
+        transform: translateY(-200px) translateX(30px);
+        opacity: 0;
+    }
+}
+
+/* Banner 内容 */
+.hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 32px 0 28px;
+    color: white;
+}
+
+.hero-platform-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+}
+
+.hero-platform-title span {
+    color: var(--light-red);
+}
+
+.hero-slogan {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-bottom: 20px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+}
+
+.hero-kpi-row {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.hero-kpi-item {
+    text-align: center;
+}
+
+.hero-kpi-item .kpi-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+}
+
+.hero-kpi-item .kpi-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+}
+
+.hero-kpi-divider {
+    width: 1px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* ===== 快捷操作 ===== */
+.quick-action-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.quick-action-card:hover {
+    border-color: var(--life-red);
+    box-shadow: 0 2px 8px rgba(197, 40, 92, 0.1);
+    transform: translateY(-1px);
+}
+
+.quick-action-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* ===== 活动日志 ===== */
+.activity-timeline-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    position: relative;
+}
+
+.activity-timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 38px;
+    bottom: -10px;
+    width: 1px;
+    background: #e5e7eb;
+}
+
+.activity-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.activity-dot.config {
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.activity-dot.enroll {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.activity-dot.followup {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.activity-dot.data {
+    background: #f9f5ff;
+    color: #6941c6;
+}
+
+.activity-dot.member {
+    background: #fff8e5;
+    color: #b54708;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-content .action-text {
+    font-size: 13px;
+    color: #1f2937;
+    line-height: 1.5;
+}
+
+.activity-content .action-time {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+/* ===== 工具箱 ===== */
+.toolbox-item {
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.toolbox-item:hover {
+    border-color: var(--life-red);
+    color: var(--life-red);
+    background: rgba(197, 40, 92, 0.03);
+}
+
+.toolbox-item i {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+/* ===== 图表容器 ===== */
+.chart-container {
+    width: 100%;
+    min-height: 256px;
+}
+
+/* ===== Section 标题 ===== */
+.section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-title i {
+    color: var(--life-red);
+    font-size: 18px;
+}
+
+/* ===== 通知铃铛 ===== */
+.notification-bell {
+    position: relative;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.notification-bell:hover {
+    opacity: 1;
+}
+
+.notification-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    background: #dc2626;
+    border-radius: 50%;
+    border: 2px solid var(--dark-gray);
+}
+
+/* ===== ElementUI 覆盖 ===== */
+.el-menu-item {
+    padding: 0 16px;
+    height: 52px;
+    line-height: 52px;
+    border-bottom: 2px solid transparent;
+}
+
+.el-menu-item:hover {
+    background: transparent !important;
+}
+
+.el-button {
+    border-radius: 8px !important;
+}
+
+.el-input__inner,
+.el-select .el-input__inner {
+    border-radius: 8px !important;
+}

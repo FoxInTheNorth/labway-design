@@ -1,0 +1,11 @@
+- 所有修改的内容，迭代的时候不要直接改旧文件，永远先复制一个版本号再修改，生成v1、v2、v3
+- 保留所有历史版本，不满意直接切换回滚
+- 不要重复读取文件，不要贪婪读取代码文件，subagent不可重复读取文件
+- 注意导航栏统一引用BI_DEMO/docs/features/00导航栏/navbar-component.js
+- 不要直接生成一个大的html，每个功能需求拆分成生成四个文件:
+    - *.data.js（提取所有 const 数据）
+    - *.js（提取所有函数和 Vue 初始化）
+    - *.css（提取 <style> 内容）
+    - *.html（只保留 HTML 结构 + 引用标签）
+- 不要自己执行python 后端服务，我会用vscode的live server查看
+- 当我提到"锁定设计"时，写出需求文档prd.md,和前后端开发计划plan.md
